@@ -10,6 +10,8 @@ Source/**/obj/
 QA/
 
 # OS & editor files
+__pycache__/
+*.pyc
 .DS_Store
 Thumbs.db
 .vs/
