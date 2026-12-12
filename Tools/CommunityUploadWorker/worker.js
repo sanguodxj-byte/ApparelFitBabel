@@ -132,53 +132,53 @@ function validatePayload(p) {
   const ov = p.tuningOverrides;
   if (!ov || typeof ov !== "object") return "Missing tuningOverrides object";
 
-  const hasRaces = ov.races && typeof ov.races === "object" && Object.keys(ov.races).length > 0;
+  // Community uploads strictly accept single-bodyType single-apparel leaf rules only:
+  // apparel[apparelDef].byTargetRace[targetRace].bodyTypes[bodyType]
+  if (ov.races !== undefined) {
+    return "Race-level overrides are not accepted; upload single-bodyType single-apparel rules only";
+  }
+
   const hasApparel = ov.apparel && typeof ov.apparel === "object" && Object.keys(ov.apparel).length > 0;
-  if (!hasRaces && !hasApparel) return "tuningOverrides must contain at least one race or apparel rule";
+  if (!hasApparel) return "tuningOverrides.apparel must contain at least one single-bodyType single-apparel rule";
 
-  if (hasRaces) {
-    for (const [raceKey, raceNode] of Object.entries(ov.races)) {
-      if (!KEY_REGEX.test(raceKey)) return `Invalid race key: ${raceKey}`;
-      const err = validateRaceNode(raceNode);
-      if (err) return err;
+  let leafCount = 0;
+  for (const [appKey, appNode] of Object.entries(ov.apparel)) {
+    if (!KEY_REGEX.test(appKey)) return `Invalid apparel key: ${appKey}`;
+    if (!appNode || typeof appNode !== "object") return `Invalid apparel node: ${appKey}`;
+    if (appNode.default !== undefined) {
+      return `Unscoped apparel.default is not accepted (${appKey}); must specify byTargetRace and bodyTypes`;
+    }
+    if (!appNode.byTargetRace || typeof appNode.byTargetRace !== "object" || Object.keys(appNode.byTargetRace).length === 0) {
+      return `Missing byTargetRace for apparel: ${appKey}`;
+    }
+    for (const [raceKey, raceNode] of Object.entries(appNode.byTargetRace)) {
+      if (!KEY_REGEX.test(raceKey)) return `Invalid targetRace key: ${raceKey}`;
+      const res = validateLeafRaceNode(raceNode, `${appKey}/${raceKey}`);
+      if (typeof res === "string") return res;
+      leafCount += res;
     }
   }
 
-  if (hasApparel) {
-    for (const [appKey, appNode] of Object.entries(ov.apparel)) {
-      if (!KEY_REGEX.test(appKey)) return `Invalid apparel key: ${appKey}`;
-      if (!appNode || typeof appNode !== "object") return `Invalid apparel node: ${appKey}`;
-      if (appNode.default) {
-        const err = validateTuningObj(appNode.default);
-        if (err) return err;
-      }
-      if (appNode.byTargetRace) {
-        for (const [raceKey, raceNode] of Object.entries(appNode.byTargetRace)) {
-          if (!KEY_REGEX.test(raceKey)) return `Invalid targetRace key: ${raceKey}`;
-          const err = validateRaceNode(raceNode);
-          if (err) return err;
-        }
-      }
-    }
-  }
-
+  if (leafCount === 0) return "No valid single-bodyType single-apparel rule found";
   return null;
 }
 
-function validateRaceNode(node) {
-  if (!node || typeof node !== "object") return "Race node must be an object";
-  if (node.default) {
-    const err = validateTuningObj(node.default);
+function validateLeafRaceNode(node, pathLabel) {
+  if (!node || typeof node !== "object") return `Race node must be an object (${pathLabel})`;
+  if (node.default !== undefined) {
+    return `All-bodyTypes default is not accepted (${pathLabel}); must specify a concrete bodyType`;
+  }
+  if (!node.bodyTypes || typeof node.bodyTypes !== "object" || Object.keys(node.bodyTypes).length === 0) {
+    return `Missing concrete bodyTypes for ${pathLabel}`;
+  }
+  let count = 0;
+  for (const [btKey, btNode] of Object.entries(node.bodyTypes)) {
+    if (!KEY_REGEX.test(btKey)) return `Invalid bodyType key: ${btKey}`;
+    const err = validateTuningObj(btNode);
     if (err) return err;
+    count++;
   }
-  if (node.bodyTypes) {
-    for (const [btKey, btNode] of Object.entries(node.bodyTypes)) {
-      if (!KEY_REGEX.test(btKey)) return `Invalid bodyType key: ${btKey}`;
-      const err = validateTuningObj(btNode);
-      if (err) return err;
-    }
-  }
-  return null;
+  return count;
 }
 
 function validateTuningObj(t) {
@@ -201,6 +201,7 @@ function checkNums(o) {
   if (o.scaleX !== undefined && (!isFiniteNum(o.scaleX) || o.scaleX < 0.4 || o.scaleX > 2.0)) return "scaleX out of range [0.4, 2.0]";
   if (o.scaleY !== undefined && (!isFiniteNum(o.scaleY) || o.scaleY < 0.4 || o.scaleY > 2.0)) return "scaleY out of range [0.4, 2.0]";
   if (o.strength !== undefined && (!isFiniteNum(o.strength) || o.strength < 0 || o.strength > 1)) return "strength out of range [0, 1]";
+  if (o.stiffness !== undefined && (!isFiniteNum(o.stiffness) || o.stiffness < 0 || o.stiffness > 1)) return "stiffness out of range [0, 1]";
   return null;
 }
 

@@ -1,6 +1,6 @@
 """Full 42-race visual + quantitative pre-audit for UniversalApparelCrossFit.
 
-Simulates the EXACT 16x24 vertex-deformed mesh from MeshDeformer.cs on real
+Uses the compiled C# vertex solver (fixed source reference garments) on real
 race body PNGs and real apparel PNGs, saves QA contact sheets ONLY under
 QA/AllHAR/PreAudit/ (never inside shipped mod folders), and computes exact
 anatomical torso position, size, and clipping metrics across all 42 races.
@@ -29,7 +29,7 @@ VANILLA_TEX_ROOT = Path(r"D:\rimmod\rimdevtools\RimWorld_Vanilla_Textures_1.6\Co
 WORKSHOP = Path(r"D:\Steam\steamapps\workshop\content\294100")
 LOCAL_MODS = Path(r"D:\Steam\steamapps\common\RimWorld\Mods")
 
-GX, GY = 16, 24
+import fit_engine
 
 
 def smoothstep(x: float) -> float:
@@ -75,138 +75,30 @@ def enforce_desc(arr: list[float], lo: float, hi: float, ms: float) -> None:
                 arr[i] = arr[i + 1] + ms
 
 
-def build_grid_mapping(
-    s: dict[str, Any], d: dict[str, Any], strength: float = 1.0, tuning: dict[str, float] | None = None
-) -> tuple[np.ndarray, np.ndarray]:
-    """Exact 1:1 parity with MeshDeformer.BuildDeformedQuad in C#."""
-    tune_ox = (tuning or {}).get("offsetX", 0.0)
-    tune_oy = (tuning or {}).get("offsetY", 0.0)
-    tune_sx = max(0.5, min(1.8, (tuning or {}).get("scaleX", 1.0)))
-    tune_sy = max(0.5, min(1.8, (tuning or {}).get("scaleY", 1.0)))
-    strength = (tuning or {}).get("strength", strength)
-
-    sh = max(0.05, s["yBot"] - s["yTop"])
-    dh = max(0.05, d["yBot"] - d["yTop"])
-    dst_cy = 0.5 * (d["yTop"] + d["yBot"])
-
-    y_row = []
-    frac_row = []
-    for iy in range(GY + 1):
-        v = iy / GY
-        ys = 1.0 - v
-        fr = (ys - s["yTop"]) / sh
-        frac_row.append(fr)
-        if fr < 0.0:
-            yd = ys * max(0.7, min(1.3, d["yTop"] / max(0.05, s["yTop"])))
-        elif fr > 1.0:
-            src_rem = max(0.04, 1.0 - s["yBot"])
-            dst_rem = max(0.04, 1.0 - d["yBot"])
-            yd = d["yBot"] + (ys - s["yBot"]) * max(0.45, min(1.45, dst_rem / src_rem))
-        else:
-            yd = d["yTop"] + fr * dh
-        yd = dst_cy + (yd - dst_cy) * tune_sy + tune_oy
-        vg = smoothstep(min(ys, 1.0 - ys) / 0.04)
-        y_row.append(max(0.002, min(0.998, ys + (yd - ys) * (strength * vg))))
-    enforce_desc(y_row, 0.002, 0.998, 0.004)
-
-    x_dst = np.zeros((GY + 1, GX + 1), dtype=np.float64)
-    y_dst = np.zeros((GY + 1, GX + 1), dtype=np.float64)
-
-    for iy in range(GY + 1):
-        fr = frac_row[iy]
-        scx, shw = sample_sil(s, fr)
-        dcx, dhw = sample_sil(d, fr)
-        sx = max(0.32, min(3.2, (dhw / max(0.03, shw)) * tune_sx))
-        shx = (dcx + tune_ox) - scx
-        if fr < 0.0:
-            bf = max(0.0, min(1.0, 1.0 + fr * 1.5))
-        elif fr > 1.0:
-            bf = max(0.0, min(1.0, 1.0 - (fr - 1.0) * 1.2))
-        else:
-            bf = 1.0
-
-        plateau = max(0.035, shw * 1.04)
-        trans_w = max(0.035, shw * 0.45)
-        outer_scale = max(0.46, min(0.96, 1.0 / (sx ** 0.72))) if sx >= 1.0 else max(0.72, math.sqrt(sx))
-
-        x_col = []
-        for ix in range(GX + 1):
-            xs = ix / GX
-            delta = xs - scx
-            dist = abs(delta)
-            sign = 1.0 if delta >= 0.0 else -1.0
-            excess = max(0.0, dist - plateau)
-
-            if excess <= 0.0:
-                mapped_dist = dist * sx
-                rf = 1.0
-            else:
-                mapped_dist = (
-                    plateau * sx
-                    + outer_scale * excess
-                    + (sx - outer_scale) * trans_w * (1.0 - math.exp(-excess / trans_w))
-                )
-                rf = 1.0 / (1.0 + (excess / max(0.10, shw * 1.8)) ** 2.2)
-
-            hg = smoothstep(min(xs, 1.0 - xs) / 0.045)
-            xm = (dcx + tune_ox) + sign * mapped_dist
-            xo = xs + shx * rf
-            xt = xo + (xm - xo) * bf
-            x_col.append(max(0.002, min(0.998, xs + (xt - xs) * (strength * hg))))
-        enforce_asc(x_col, 0.002, 0.998, 0.004)
-
-        r_idx = GY - iy
-        y_dst[r_idx, :] = y_row[iy]
-        x_dst[r_idx, :] = x_col
-
-    return x_dst, y_dst
-
-
-def warp_image_mesh(src_img: Image.Image, s_sil: dict, d_sil: dict, out_size: int = 192, tuning: dict | None = None) -> Image.Image:
-    """Exact inverse-mapped piecewise-bilinear warp matching the 16x24 MeshDeformer quad."""
-    src_rgba = np.array(src_img.convert("RGBA"), dtype=np.float32)
-    sh, sw = src_rgba.shape[:2]
-    x_dst, y_dst = build_grid_mapping(s_sil, d_sil, 1.0, tuning)
-
-    ys = (np.arange(out_size, dtype=np.float64) + 0.5) / out_size
-    xs = (np.arange(out_size, dtype=np.float64) + 0.5) / out_size
-
-    y_nodes = y_dst[:, 0]
-    r_f = np.interp(ys, y_nodes, np.arange(GY + 1, dtype=np.float64))
-    r0 = np.clip(np.floor(r_f).astype(np.int32), 0, GY - 1)
-    rt = np.clip(r_f - r0, 0.0, 1.0)
-
-    x_nodes_row = x_dst[r0] * (1.0 - rt[:, None]) + x_dst[r0 + 1] * rt[:, None]
-
-    src_u = np.zeros((out_size, out_size), dtype=np.float64)
-    col_idx = np.arange(GX + 1, dtype=np.float64) / GX
-    for y_i in range(out_size):
-        src_u[y_i, :] = np.interp(xs, x_nodes_row[y_i], col_idx)
-    src_v = np.broadcast_to((r_f / GY)[:, None], (out_size, out_size))
-
-    in_bounds = (
-        (ys[:, None] >= y_nodes[0])
-        & (ys[:, None] <= y_nodes[-1])
-        & (xs[None, :] >= x_nodes_row[:, 0:1])
-        & (xs[None, :] <= x_nodes_row[:, -1:])
+def has_legs(d: dict[str, Any]) -> bool:
+    return (
+        float(d.get("yFoot", 0.0)) > float(d["yBot"]) + 0.03
+        and len(d.get("legCx", [])) >= 2
+        and len(d.get("legHw", [])) >= 2
     )
 
-    px = np.clip(src_u * (sw - 1), 0.0, sw - 1.0001)
-    py = np.clip(src_v * (sh - 1), 0.0, sh - 1.0001)
-    x0 = np.floor(px).astype(np.int32)
-    y0 = np.floor(py).astype(np.int32)
-    x1 = np.minimum(x0 + 1, sw - 1)
-    y1 = np.minimum(y0 + 1, sh - 1)
-    fx = (px - x0)[:, :, None]
-    fy = (py - y0)[:, :, None]
 
-    c00 = src_rgba[y0, x0]
-    c10 = src_rgba[y0, x1]
-    c01 = src_rgba[y1, x0]
-    c11 = src_rgba[y1, x1]
-    out = (c00 * (1 - fx) * (1 - fy) + c10 * fx * (1 - fy) + c01 * (1 - fx) * fy + c11 * fx * fy)
-    out[~in_bounds] = 0.0
-    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
+def sample_leg(d: dict[str, Any], leg_frac: float) -> tuple[float, float]:
+    cx, hw = d["legCx"], d["legHw"]
+    n = len(cx)
+    f = max(0.0, min(1.0, leg_frac)) * (n - 1)
+    i0 = max(0, min(n - 1, int(math.floor(f))))
+    i1 = max(0, min(n - 1, i0 + 1))
+    t = f - i0
+    return cx[i0] * (1.0 - t) + cx[i1] * t, hw[i0] * (1.0 - t) + hw[i1] * t
+
+
+def warp_image_mesh(src_img: Image.Image, s_sil: dict, d_sil: dict,
+                    out_size: int = 192, tuning: dict | None = None) -> Image.Image:
+    if not tuning or 'apparel' not in tuning:
+        raise ValueError("Resolve source, target and direction via resolve_tuning before rendering")
+    grid=fit_engine.solve(**tuning, size=out_size)
+    return fit_engine.sample(src_img,grid)
 
 
 def resolve_race_assets(db: dict[str, Any]) -> tuple[dict[str, dict[str, Path]], dict[str, dict[str, Path]]]:
@@ -478,35 +370,9 @@ def resolve_tuning(
     src_race: str, src_bt: str,
     dst_race: str, dst_bt: str,
     direction: str,
-) -> dict[str, float] | None:
-    """Exact parity with ProfileDatabase.ResolveTuning (protects native src_race == dst_race wearers)."""
-    is_native_race = bool(src_race and dst_race and src_race.lower() == dst_race.lower())
-    app_map = tuning_db.get("apparel") or {}
-    race_map = tuning_db.get("races") or {}
-
-    entry = None
-    if apparel_def and isinstance(app_map.get(apparel_def), dict):
-        anode = app_map[apparel_def]
-        tr_node = (anode.get("byTargetRace") or {}).get(dst_race)
-        if isinstance(tr_node, dict):
-            entry = (tr_node.get("bodyTypes") or {}).get(dst_bt) or tr_node.get("default")
-        if entry is None and not is_native_race:
-            entry = anode.get("default")
-
-    if entry is None and not is_native_race and isinstance(race_map.get(dst_race), dict):
-        rnode = race_map[dst_race]
-        entry = (rnode.get("bodyTypes") or {}).get(dst_bt) or rnode.get("default")
-
-    if not isinstance(entry, dict):
-        return None
-
-    out = {k: v for k, v in entry.items() if k in ("offsetX", "offsetY", "scaleX", "scaleY", "strength")}
-    dsub = entry.get(direction)
-    if isinstance(dsub, dict):
-        for k in ("offsetX", "offsetY", "scaleX", "scaleY", "strength"):
-            if k in dsub:
-                out[k] = dsub[k]
-    return out
+) -> dict[str, Any]:
+    """Pass identifiers to the compiled resolver. Fixed-source sheets intentionally lock the art."""
+    return fit_engine.request(apparel_def,src_race,src_bt,dst_race,dst_bt,direction)
 
 
 def main() -> None:
@@ -564,7 +430,7 @@ def main() -> None:
     make_contact_sheet(cells_a1[21:], OUT_DIR / "Audit1B_Races22to42_Wear_HumanShirt.png",
                        "Pre-Audit 1B: Races 22-42 Wearing Vanilla Human BasicShirt (South | East)", cols=3)
 
-    # --- Audit 2: Vanilla Human (Female) wearing 1 representative torso garment from each HAR mod ---
+    # --- Audit 2: Cross-HAR reference targets wearing representative torso garments ---
     cells_a2 = []
     metrics_a2 = {}
     for dn, r in races.items():
@@ -577,12 +443,18 @@ def main() -> None:
         ae_im = Image.open(app_pngs[dn]["east"]).convert("RGBA")
         src_bs = Image.open(body_pngs[dn]["south"]).convert("RGBA").resize((192, 192), Image.Resampling.LANCZOS) if dn in body_pngs else None
         src_be = Image.open(body_pngs[dn]["east"]).convert("RGBA").resize((192, 192), Image.Resampling.LANCZOS) if dn in body_pngs else None
-        ts = resolve_tuning(tuning_db, adn, dn, bt, "Human", "Female", "south")
-        te = resolve_tuning(tuning_db, adn, dn, bt, "Human", "Female", "east")
-        ws = warp_image_mesh(as_im, src_sil["south"], human_sil_f["south"], 192, ts)
-        we = warp_image_mesh(ae_im, src_sil["east"], human_sil_f["east"], 192, te)
-        ms = measure_fit(human_body_s, ws, human_sil_f["south"], is_east=False, native_body_im=src_bs, raw_app_im=as_im, src_sil=src_sil["south"])
-        me = measure_fit(human_body_e, we, human_sil_f["east"], is_east=True, native_body_im=src_be, raw_app_im=ae_im, src_sil=src_sil["east"])
+        dr, dbt = fit_engine.reference_target(dn)
+        if dr not in body_pngs:
+            continue
+        dst_sil = races[dr]["profiles"][dbt]
+        bs, be = (Image.open(body_pngs[dr][d]).convert("RGBA").resize((192, 192), Image.Resampling.LANCZOS)
+                  for d in ("south", "east"))
+        ts = resolve_tuning(tuning_db, adn, dn, bt, dr, dbt, "south")
+        te = resolve_tuning(tuning_db, adn, dn, bt, dr, dbt, "east")
+        ws = warp_image_mesh(as_im, src_sil["south"], dst_sil["south"], 192, ts)
+        we = warp_image_mesh(ae_im, src_sil["east"], dst_sil["east"], 192, te)
+        ms = measure_fit(bs, ws, dst_sil["south"], is_east=False, native_body_im=src_bs, raw_app_im=as_im, src_sil=src_sil["south"])
+        me = measure_fit(be, we, dst_sil["east"], is_east=True, native_body_im=src_be, raw_app_im=ae_im, src_sil=src_sil["east"])
         m_comb = {
             "clip_pct": round(max(ms["clip_pct"], me["clip_pct"]), 2),
             "clip_s": ms["clip_pct"],
@@ -592,21 +464,22 @@ def main() -> None:
             "width_ratio_e": me["width_ratio"],
             "y_top_diff": ms["y_top_diff"],
             "app_def": adn,
+            "dst": f"{dr}/{dbt}",
             "app_file": app_pngs[dn]["south"].name,
         }
         metrics_a2[dn] = m_comb
-        comp_s = human_body_s.copy()
+        comp_s = bs.copy()
         comp_s.alpha_composite(ws)
-        comp_e = human_body_e.copy()
+        comp_e = be.copy()
         comp_e.alpha_composite(we)
-        cells_a2.append((f"Human <- {dn}", comp_s, comp_e, m_comb))
+        cells_a2.append((f"{dr} <- {dn}", comp_s, comp_e, m_comb))
 
     if cells_a2:
         mid = math.ceil(len(cells_a2) / 2)
-        make_contact_sheet(cells_a2[:mid], OUT_DIR / "Audit2A_Human_Wear_HAR_Part1.png",
-                           "Pre-Audit 2A: Vanilla Human Wearing HAR Apparel Part 1 (South | East)", cols=3)
-        make_contact_sheet(cells_a2[mid:], OUT_DIR / "Audit2B_Human_Wear_HAR_Part2.png",
-                           "Pre-Audit 2B: Vanilla Human Wearing HAR Apparel Part 2 (South | East)", cols=3)
+        make_contact_sheet(cells_a2[:mid], OUT_DIR / "Audit2A_HAR_Wear_HAR_Part1.png",
+                           "Pre-Audit 2A: Cross-HAR Apparel Part 1 (South | East)", cols=3)
+        make_contact_sheet(cells_a2[mid:], OUT_DIR / "Audit2B_HAR_Wear_HAR_Part2.png",
+                           "Pre-Audit 2B: Cross-HAR Apparel Part 2 (South | East)", cols=3)
 
     report = {
         "audit1_races_count": len(cells_a1),
@@ -618,7 +491,7 @@ def main() -> None:
 
     print(f"=== PRE-AUDIT SHEETS GENERATED ===")
     print(f"Audit 1 (All races wear HumanShirt): {len(cells_a1)} races")
-    print(f"Audit 2 (Human wears HAR apparel)  : {len(cells_a2)} HAR races")
+    print(f"Audit 2 (Cross-HAR apparel)  : {len(cells_a2)} HAR races")
     print("\n--- Audit 1 Flagged Outliers (clip>5% or |cx|>0.035 or wr<0.9 or wr>1.65) ---")
     for dn, m in sorted(metrics_a1.items(), key=lambda kv: -kv[1]["clip_pct"]):
         if m["clip_pct"] > 5.0 or abs(m["cx_err"]) > 0.035 or m["width_ratio"] < 0.9 or m["width_ratio"] > 1.65:

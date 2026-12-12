@@ -92,7 +92,7 @@ def resolve_branch_body_pngs(db: dict[str, Any], pkg_map: dict[str, Path], race_
                 s = pa.VANILLA_TEX_ROOT / "things" / "pawn" / "humanlike" / "bodies" / f"naked_{bt.lower()}_south.png"
                 e = pa.VANILLA_TEX_ROOT / "things" / "pawn" / "humanlike" / "bodies" / f"naked_{bt.lower()}_east.png"
                 if s.is_file() and e.is_file():
-                    out[(dn, bt)] = {"south": s, "east": e}
+                    out[(dn, bt)] = {"south": s, "east": e, "north": s.with_name(s.name.replace("_south","_north"))}
             continue
 
         mdir = pkg_map.get(r.get("packageId", "").lower())
@@ -136,12 +136,12 @@ def resolve_branch_body_pngs(db: dict[str, Any], pkg_map: dict[str, Path], race_
                     if pdir:
                         dmap = ext.find_fallback_body_dirs(ext.collect_texture_roots(pdir), bt)
             if dmap:
-                out[(dn, bt)] = {"south": dmap["south"], "east": dmap["east"]}
+                out[(dn, bt)] = dmap
     return out
 
 
 def resolve_apparel_defs_with_textures(
-    db: dict[str, Any], pkg_map: dict[str, Path], race_names: list[str]
+    db: dict[str, Any], pkg_map: dict[str, Path], race_names: list[str], *, all_variants: bool = False
 ) -> list[dict[str, Any]]:
     """Find all torso-deformable apparel Defs owned by race_names along with their actual south/east worn PNGs."""
     races = db["races"]
@@ -184,6 +184,18 @@ def resolve_apparel_defs_with_textures(
             wgp = arec["wgp"]
             o_bts = races[owner_race]["adultBodyTypes"]
             bt_order = [b for b in ("Female", "Thin", "Male", "Hulk", "Fat") if b in o_bts] or list(o_bts)
+            if all_variants:
+                variants = {bt: paths for bt in o_bts
+                            if (paths := ext.resolve_tex_dirs(tex_roots, f"{wgp}_{bt}"))}
+                shared = None if variants else ext.resolve_tex_dirs(tex_roots,wgp)
+                if shared:
+                    # A single unsuffixed sprite has one authored body across all targets.
+                    variants = {bt_order[0]: shared}
+                if variants:
+                    items.append({"defName": adn, "srcRace": owner_race, "variants": variants,
+                                  "shared": bool(shared),
+                                  "layers": arec["layers"], "path": wgp})
+                continue
             dmap = None
             used_bt = None
             for bt in bt_order:
@@ -222,7 +234,7 @@ def main() -> None:
     races = db["races"]
     pkg_map = build_pkg_dir_map()
 
-    ref_races = list(dict.fromkeys(["Human", "NivarianRace_Pawn", "Axolotl"] + block_races))
+    ref_races = list(dict.fromkeys(["Human", "NivarianRace_Pawn", "Axolotl", "Ratkin"] + block_races))
     branch_bodies = resolve_branch_body_pngs(db, pkg_map, ref_races)
 
     human_shirt_s = Image.open(pa.VANILLA_TEX_ROOT / "things" / "pawn" / "humanlike" / "apparel" / "shirtbasic" / "shirtbasic_female_south.png").convert("RGBA")
@@ -277,22 +289,19 @@ def main() -> None:
 
     # --- PASS B: All torso apparel owned by this Block worn on cross-race targets ---
     app_items = resolve_apparel_defs_with_textures(db, pkg_map, block_races)
-    t_human_s = Image.open(branch_bodies[("Human", "Female")]["south"]).convert("RGBA").resize((192, 192), Image.Resampling.LANCZOS)
-    t_human_e = Image.open(branch_bodies[("Human", "Female")]["east"]).convert("RGBA").resize((192, 192), Image.Resampling.LANCZOS)
-    t_axo_s = Image.open(branch_bodies[("Axolotl", "Thin")]["south"]).convert("RGBA").resize((192, 192), Image.Resampling.LANCZOS)
-    t_axo_e = Image.open(branch_bodies[("Axolotl", "Thin")]["east"]).convert("RGBA").resize((192, 192), Image.Resampling.LANCZOS)
+    targets = {
+        pair: tuple(Image.open(branch_bodies[pair][d]).convert("RGBA").resize(
+            (192, 192), Image.Resampling.LANCZOS) for d in ("south", "east"))
+        for pair in {pa.fit_engine.reference_target(sr) for sr in block_races}
+    }
 
     app_results = []
     for it in app_items:
         adn = it["defName"]
         sr, sbt = it["srcRace"], it["srcBt"]
         src_sil = races[sr]["profiles"][sbt]
-        if sr == "Human":
-            dr, dbt = "Axolotl", "Thin"
-            bs, be = t_axo_s, t_axo_e
-        else:
-            dr, dbt = "Human", "Female"
-            bs, be = t_human_s, t_human_e
+        dr, dbt = pa.fit_engine.reference_target(sr)
+        bs, be = targets[(dr, dbt)]
         dst_sil = races[dr]["profiles"][dbt]
 
         as_im = Image.open(it["south"]).convert("RGBA")

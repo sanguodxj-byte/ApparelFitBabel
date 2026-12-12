@@ -1,247 +1,214 @@
-"""Offline static target-scoped apparel parameter optimizer for UniversalApparelCrossFit (Schema v3).
-
-STRICT SCOPING POLICY:
-- NEVER writes unscoped `apparel[def].default` overrides (which corrupt native wearers and untested race pairs).
-- Writes ONLY target-scoped `apparel[def].byTargetRace[dstRace].bodyTypes[dstBt]` overrides when they
-  genuinely improve anatomical torso coverage / alignment over the race-level baseline.
-- Automatically skips all `skipDeform` non-torso items and skimpy/open-cutout garments where exposed skin is intentional.
-- ZERO textures saved; NO runtime auto-sampling.
-"""
+"""Offline Agent search. Only writes QA proposals. Never modifies live settings or shipped JSON."""
 from __future__ import annotations
 
 import argparse
+from functools import lru_cache
 import json
-import sys
+import math
 from pathlib import Path
-from typing import Any
 
+import cv2
+import numpy as np
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "Tools"))
-import preaudit_all42 as pa
 import audit_block as ab
-import audit_all_apparel as aaa
+import fit_engine as engine
+from fit_assets import QA, RULES, DIRECTIONS, scan
+from preaudit_all42 import PROFILE_JSON
 
-# Intentional open-cutout / skimpy / open-lapel garments where bare chest or midriff skin is part of the art design
-INTENTIONAL_CUTOUT_HINTS = (
-    "lingerie", "bunny", "leotard", "bondage", "micro", "lewd", "erotic",
-    "swim", "underwear", "revealing", "open", "cardigan", "bolero", "shrug",
-    "apron", "vest", "corset", "bustier", "strap", "harness", "cape", "cloak",
-    "shawl", "mantle",
-)
-
-
-def eval_dir(
-    garment_im: Image.Image,
-    body_im: Image.Image,
-    src_sil: dict[str, Any],
-    dst_sil: dict[str, Any],
-    sx: float,
-    sy: float,
-    ox: float,
-    oy: float,
-    is_east: bool,
-    native_body_im: Image.Image | None = None,
-) -> tuple[float, dict[str, Any]]:
-    t = {"scaleX": sx, "scaleY": sy, "offsetX": ox, "offsetY": oy, "strength": 1.0}
-    warped = pa.warp_image_mesh(garment_im, src_sil, dst_sil, 144, t)
-    m = pa.measure_fit(body_im, warped, dst_sil, is_east=is_east, native_body_im=native_body_im, raw_app_im=garment_im, src_sil=src_sil)
-    clip = m["clip_pct"]
-    cx = abs(m["cx_err"])
-    wr = m["width_ratio"]
-    target_min_wr = min(0.98, m.get("native_wr", 1.0) * 0.96)
-    yt = abs(m["y_top_diff"])
-
-    score = clip * 2.4 + cx * 95.0 + max(0.0, yt - 0.08) * 25.0
-    if wr < target_min_wr:
-        score += (target_min_wr - wr) * 55.0
-    elif wr > 1.56:
-        score += (wr - 1.56) * 38.0
-    score += abs(sx - 1.0) * 5.5 + abs(sy - 1.0) * 6.5 + abs(ox) * 24.0 + abs(oy) * 26.0
-    return score, m
+# These explicit pairs span silhouette families across the supported transfer directions.
+PILOT = [
+    ('Apparel_Duster','Alien_Destrier','Hulk'),
+    ('Apparel_BasicShirt','NivarianRace_Pawn','Hulk'),
+    ('Apparel_Parka','Mugirl','Female'),
+    ('Apparel_NivarianDailyCoat','Alien_Destrier','Hulk'),
+    ('Axolotl_CasualWear','Mugirl','Female'),
+    ('RK_ChefSuit','Axolotl','Thin'),
+    ('Epona_Apparel_WovenCottonSuit','Ratkin','Thin'),
+    ('Mincho_Knitwear','NivarianRace_Pawn','Female'),
+    ('Mugirl_MilitaryUniform','NivarianRace_Pawn','Thin'),
+    ('Apparel_Duster','Mincho_ThingDef','Mincho_Body_Large_Mintchoco_Slime'),
+    ('Apparel_NivarianFloralDress','Axolotl','Thin'),
+    ('Apparel_BasicShirt','Ratkin','Thin'),
+]
+SIZE=160
 
 
-def optimize_one(
-    garment_im: Image.Image,
-    body_im: Image.Image,
-    src_sil: dict[str, Any],
-    dst_sil: dict[str, Any],
-    base_tuning: dict[str, float] | None,
-    is_east: bool,
-    native_body_im: Image.Image | None = None,
-) -> tuple[dict[str, float] | None, dict[str, Any], float]:
-    b144 = body_im.resize((144, 144), Image.Resampling.LANCZOS)
-    nb144 = native_body_im.resize((144, 144), Image.Resampling.LANCZOS) if native_body_im is not None else None
-    b_sx = (base_tuning or {}).get("scaleX", 1.0)
-    b_sy = (base_tuning or {}).get("scaleY", 1.0)
-    b_ox = (base_tuning or {}).get("offsetX", 0.0)
-    b_oy = (base_tuning or {}).get("offsetY", 0.0)
-
-    base_sc, base_m = eval_dir(garment_im, b144, src_sil, dst_sil, b_sx, b_sy, b_ox, b_oy, is_east, nb144)
-    best_sc, best_m = base_sc, base_m
-    best_p = (b_sx, b_sy, b_ox, b_oy)
-
-    sx_grid = (0.86, 0.94, 1.0, 1.08, 1.16, 1.26, 1.38, 1.48)
-    sy_grid = (0.94, 1.0, 1.06, 1.12)
-    ox_grid = (-0.10, -0.07, -0.04, -0.02, 0.0, 0.02, 0.04, 0.07, 0.10) if is_east else (-0.02, 0.0, 0.02)
-    oy_grid = (-0.025, 0.0, 0.025)
-
-    for sx in sx_grid:
-        for ox in ox_grid:
-            sc, m = eval_dir(garment_im, b144, src_sil, dst_sil, sx, b_sy, ox, b_oy, is_east, nb144)
-            if sc < best_sc:
-                best_sc, best_m, best_p = sc, m, (sx, b_sy, ox, b_oy)
-
-    bsx, bsy, box, boy = best_p
-    for sy in sy_grid:
-        for oy in oy_grid:
-            sc, m = eval_dir(garment_im, b144, src_sil, dst_sil, bsx, sy, box, oy, is_east, nb144)
-            if sc < best_sc:
-                best_sc, best_m, best_p = sc, m, (bsx, sy, box, oy)
-
-    bsx, bsy, box, boy = best_p
-    for dsx in (-0.04, 0.0, 0.04):
-        for dox in (-0.015, 0.0, 0.015):
-            nsx = max(0.82, min(1.52, round(bsx + dsx, 3)))
-            nox = max(-0.115, min(0.115, round(box + dox, 3)))
-            sc, m = eval_dir(garment_im, b144, src_sil, dst_sil, nsx, bsy, nox, boy, is_east, nb144)
-            if sc < best_sc:
-                best_sc, best_m, best_p = sc, m, (nsx, bsy, nox, boy)
-
-    improvement = base_sc - best_sc
-    if improvement < 3.0:
-        return None, base_m, 0.0
-
-    sx, sy, ox, oy = best_p
-    out: dict[str, float] = {}
-    if abs(sx - 1.0) >= 0.02:
-        out["scaleX"] = round(sx, 3)
-    if abs(sy - 1.0) >= 0.02:
-        out["scaleY"] = round(sy, 3)
-    if abs(ox) >= 0.004:
-        out["offsetX"] = round(ox, 3)
-    if abs(oy) >= 0.004:
-        out["offsetY"] = round(oy, 3)
-    return (out or None), best_m, improvement
+@lru_cache(maxsize=48)
+def opened(path):
+    with Image.open(path) as im:
+        return im.convert('RGBA')
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--block", type=int, required=True, choices=sorted(ab.BLOCKS.keys()))
-    ap.add_argument("--defs", default="", help="Comma-separated defNames to optimize")
-    ap.add_argument("--auto-flagged", action="store_true", help="Optimize flagged closed-torso garments from manifest.json")
-    ap.add_argument("--tag", default="fix1")
-    args = ap.parse_args()
+def semantic_band(im, sil):
+    """Corresponding locations on torso only. Ignore tails, slime puddles and margins."""
+    t=np.linspace(.1,.91,64)
+    ys=sil['yTop']+t*(sil['yBot']-sil['yTop'])
+    knots=np.linspace(0,1,len(sil['hw']))
+    center=np.interp(t,knots,sil['cx'])
+    half=np.interp(t,knots,sil['hw'])
+    xs=center[:,None]+half[:,None]*np.linspace(-.98,.98,64)
+    a=np.asarray(im)[:,:,3]
+    return cv2.remap(a,(xs*a.shape[1]-.5).astype('f'),
+                     (np.broadcast_to(ys[:,None],xs.shape)*a.shape[0]-.5).astype('f'),
+                     cv2.INTER_LINEAR)>80
 
-    block_races = ab.BLOCKS[args.block]
-    db = json.loads(pa.PROFILE_JSON.read_text(encoding="utf8"))
-    skip_set = set(db.get("skipDeform", []))
-    tuning_db = json.loads(pa.TUNING_JSON.read_text(encoding="utf8")) if pa.TUNING_JSON.is_file() else {
-        "schemaVersion": 3,
-        "hierarchy": "apparel[def].byTargetRace[dstRace].bodyTypes[dstBt] > apparel[def].byTargetRace[dstRace].default > apparel[def].default > races[dstRace].bodyTypes[dstBt] > races[dstRace].default",
-        "races": {},
-        "apparel": {},
-    }
-    races = db["races"]
-    pkg_map = ab.build_pkg_dir_map()
 
-    if args.auto_flagged:
-        mf_path = ROOT / "QA" / "AllHAR" / "FullApparel" / f"Block{args.block}" / "manifest.json"
-        mf = json.loads(mf_path.read_text(encoding="utf8"))
-        target_defs = []
-        for x in mf:
-            adn = x["defName"]
-            if adn in skip_set:
+def coverage(native, fitted, source, target):
+    a=semantic_band(native,source).astype('uint8')
+    b=semantic_band(fitted,target)
+    # Tolerate antialiasing and small offsets. Compare *where* skin was meant to
+    # show, not just how much. Closing a lapel is a regression even at 100% coverage.
+    kernel=np.ones((3,3),'uint8')
+    lost=(cv2.erode(a,kernel)>0)&~b
+    filled=(cv2.dilate(a,kernel)==0)&b
+    return float(lost.mean()),float(filled.mean())
+
+
+def distortion(mesh,raw,*,include_mean=False):
+    """Singular-value ratio in source-quad units. Uniform resizing is free.
+    Weight the bulk penalty by original visible area, not vertex density.
+    """
+    tri=mesh['xyuv'][mesh['indices']].astype('d')
+    a,b,c=tri.transpose(1,0,2)
+    e,f=b-a,c-a
+    det=e[:,2]*f[:,3]-e[:,3]*f[:,2]
+    jx=(e[:,:2]*f[:,3,None]-f[:,:2]*e[:,3,None])/det[:,None]
+    jy=(f[:,:2]*e[:,2,None]-e[:,:2]*f[:,2,None])/det[:,None]
+    jac=np.abs(jx[:,0]*jy[:,1]-jx[:,1]*jy[:,0])
+    k=(jx**2+jy**2).sum(1)/(2*jac)
+    cond=k+np.sqrt(np.maximum(0,k*k-1))
+    alpha=np.asarray(raw)[:,:,3]
+    uv=(a[:,2:]+b[:,2:]+c[:,2:])/3
+    opacity=alpha[(uv[:,1]*raw.height).astype(int),(uv[:,0]*raw.width).astype(int)]
+    visible=opacity>24
+    if not visible.any():
+        raise ValueError('No visible source triangles')
+    ratios=cond[visible]
+    if not np.isfinite(ratios).all(): raise ValueError('Degenerate visible triangle')
+    stats=(float(np.quantile(ratios,.95)),float(ratios.max()))
+    if not include_mean: return stats
+    weight=np.abs(det[visible])*opacity[visible]
+    return (*stats, float(np.average(np.log(ratios),weights=weight)))
+
+
+def preserves_print(metrics,base):
+    # No gradual drift through many small improvements to coverage.
+    return (metrics['p95'] <= base['p95']*1.06
+            and metrics['peak'] <= max(2.5,base['peak']*1.08)
+            and metrics['meanLogStretch'] <= base['meanLogStretch']+.035)
+
+
+def evaluate(item,race,bt,db,direction,region=None,forced=None):
+    name=item['defName']
+    owner=item['srcRace']
+    mesh=engine.solve(apparel=name,source=owner,variants=list(item['variants']),preferred=forced,
+                      target=race,body=bt,direction=direction,region=region,size=SIZE)
+    source_bt=mesh['bt']
+    raw=opened(item['variants'][source_bt][direction])
+    src=db[owner]['profiles'][source_bt][direction]
+    dst=db[race]['profiles'][bt][direction]
+    fitted=engine.sample(raw,mesh)
+    loss,closed=coverage(raw,fitted,src,dst)
+    p95,peak,mean_log=distortion(mesh,raw,include_mean=True)
+    score=loss*130+closed*80+mean_log*5+math.log(p95)*2.4+max(0,peak-2.5)*.4
+    return {'source':source_bt,'lost':round(loss,5),'closed':round(closed,5),
+            'p95':round(p95,3),'peak':round(peak,3),'meanLogStretch':round(mean_log,5),'score':round(score,4)}
+
+
+def search(item,race,bt,db,rules):
+    key='/'.join([item['defName'],race,bt])
+    old=rules['targets'].get(key,{})
+    baseline={d:evaluate(item,race,bt,db,d) for d in DIRECTIONS}
+    chosen=baseline['south']['source']
+    def total(metrics):
+        return sum(m['score'] for m in metrics.values())
+    best=baseline
+    for variant in item['variants']:
+        if variant==chosen: continue
+        trial={d:evaluate(item,race,bt,db,d,forced=variant) for d in DIRECTIONS}
+        if (total(trial)+1.2 < total(best)
+                and all(preserves_print(trial[d],baseline[d]) and
+                        trial[d]['lost']<=baseline[d]['lost']+.01 and
+                        trial[d]['closed']<=baseline[d]['closed']+.01 for d in DIRECTIONS)):
+            chosen=variant
+            best=trial
+    changes=dict(old)
+    if chosen!=baseline['south']['source']:
+        changes['preferredSourceBodyType']=chosen
+    results={}
+    for d in DIRECTIONS:
+        params=dict(old.get(d,{}))
+        winner=best[d]
+        # Bounded coordinate descent, penalize changes to printed details and loose hems.
+        options={'shoulderWidth':(.94,1.08,1.16),'chestWidth':(.94,1.08,1.18),
+                 'waistWidth':(.94,1.08,1.16),'hipWidth':(.96,1.10),'hemWidth':(.96,1.1),
+                 'neckWidth':(.9,1.1),'neckOffset':(-.025,-.012,.012),'hemLength':(.94,1.06),
+                 'anchorDelta':(-.035,.035),'regionStiffness':(.5,1.7)}
+        if d=='east': options.update(frontDepth=(.96,1.1,1.2),backDepth=(.96,1.10))
+        if winner['score']>.85:
+            for field,values in options.items():
+                ref=params
+                for value in values:
+                    trial={**ref,field:value}
+                    metrics=evaluate(item,race,bt,db,d,trial,chosen)
+                    if (metrics['score']+.24 < winner['score'] and metrics['lost'] <= winner['lost']+.003
+                            and metrics['closed']<=winner['closed']+.004
+                            and preserves_print(metrics,baseline[d])):
+                        winner,params=metrics,trial
+        if params: changes[d]=params
+        results[d]=winner
+    return {'key':key,'before':baseline,'after':results,
+            'proposal':changes if total(results)+.35<total(baseline) else None,
+            'needsReview':True}
+
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--block',type=int,choices=ab.BLOCKS)
+    ap.add_argument('--defs',help='Comma-separated defs')
+    ap.add_argument('--targets',help='Comma-separated Race/BodyType pairs or all')
+    ap.add_argument('--auto-flagged',action='store_true')
+    ap.add_argument('--tag',default='pilot')
+    args=ap.parse_args()
+    if not (QA/'assets.json').exists(): scan()
+    data=json.loads((QA/'assets.json').read_text('utf8'))
+    db=json.loads(PROFILE_JSON.read_text('utf8'))['races']
+    rules=json.loads(RULES.read_text('utf8'))
+    jobs=PILOT
+    if args.defs or args.block or args.targets:
+        selected=set(args.defs.split(',')) if args.defs else set(data['apparel'])
+        if args.auto_flagged:
+            if not args.block: ap.error('--auto-flagged requires --block with an audit manifest')
+            manifest=QA.parent/'AllHAR'/'FullApparel'/f'Block{args.block}'/'manifest.json'
+            selected &= {x['defName'] for x in json.loads(manifest.read_text('utf8'))
+                         if max(x['clip_s'],x['clip_e'])>6.5 or abs(x['cx_err'])>.032}
+        jobs=[]
+        for name in sorted(selected):
+            if name not in data['apparel']:
+                print('Missing complete variant:',name)
                 continue
-            low = adn.lower()
-            if any(k in low for k in INTENTIONAL_CUTOUT_HINTS):
-                continue
-            if x["clip_s"] > 50.0 and x["width_ratio"] < 0.70:
-                continue
-            if (
-                x["clip_s"] > 6.5
-                or x["clip_e"] > 7.5
-                or abs(x["cx_err"]) > 0.032
-                or x["width_ratio"] < 0.92
-                or x["width_ratio"] > 1.70
-            ):
-                target_defs.append(adn)
-    else:
-        target_defs = [d.strip() for d in args.defs.split(",") if d.strip() and d.strip() not in skip_set]
-
-    ref_races = list(dict.fromkeys(["Human", "Axolotl"] + block_races))
-    branch_bodies = ab.resolve_branch_body_pngs(db, pkg_map, ref_races)
-    t_human_s = Image.open(branch_bodies[("Human", "Female")]["south"]).convert("RGBA")
-    t_human_e = Image.open(branch_bodies[("Human", "Female")]["east"]).convert("RGBA")
-    t_axo_s = Image.open(branch_bodies[("Axolotl", "Thin")]["south"]).convert("RGBA")
-    t_axo_e = Image.open(branch_bodies[("Axolotl", "Thin")]["east"]).convert("RGBA")
-
-    all_items = {x["defName"]: x for x in aaa.resolve_all_block_apparel(db, pkg_map, block_races)}
-    app_sec = tuning_db.setdefault("apparel", {})
-
-    updated = 0
-    for adn in target_defs:
-        it = all_items.get(adn)
-        if not it:
-            print(f"[SKIP] {adn} not found in block {args.block}")
+            sr=data['apparel'][name]['srcRace']
+            if args.block and sr not in ab.BLOCKS[args.block]: continue
+            targets=list(data['bodies']) if args.targets=='all' else (
+                args.targets or '/'.join(engine.reference_target(sr))).split(',')
+            jobs.extend((name,*target.split('/')) for target in targets if target.split('/')[0]!=sr)
+    report={'assembly':None,'rules':engine.digest(RULES),'profiles':engine.digest(PROFILE_JSON),
+            'tuning':engine.digest(RULES.with_name('tuning_overrides.json')),'cases':[]}
+    for name,race,bt in jobs:
+        if engine.native_only(data['apparel'][name]['srcRace'],race):
+            print('Native graphics, skipped:', name, race, bt)
             continue
-        sr, sbt = it["srcRace"], it["srcBt"]
-        src_sil = races[sr]["profiles"][sbt]
-        if sr == "Human":
-            dr, dbt = "Axolotl", "Thin"
-            bs, be = t_axo_s, t_axo_e
-        else:
-            dr, dbt = "Human", "Female"
-            bs, be = t_human_s, t_human_e
-        dst_sil = races[dr]["profiles"][dbt]
-
-        # Evaluate starting from current race-level baseline (ignoring any previous apparel override for this pair)
-        race_only_db = {"races": tuning_db.get("races", {}), "apparel": {}}
-        base_ts = pa.resolve_tuning(race_only_db, adn, sr, sbt, dr, dbt, "south")
-        base_te = pa.resolve_tuning(race_only_db, adn, sr, sbt, dr, dbt, "east")
-
-        as_im = Image.open(it["south"]).convert("RGBA")
-        ae_im = Image.open(it["east"]).convert("RGBA")
-        src_bs = Image.open(branch_bodies[(sr, sbt)]["south"]).convert("RGBA") if (sr, sbt) in branch_bodies else None
-        src_be = Image.open(branch_bodies[(sr, sbt)]["east"]).convert("RGBA") if (sr, sbt) in branch_bodies else None
-
-        ps, ms, imp_s = optimize_one(as_im, bs, src_sil["south"], dst_sil["south"], base_ts, is_east=False, native_body_im=src_bs)
-        pe, me, imp_e = optimize_one(ae_im, be, src_sil["east"], dst_sil["east"], base_te, is_east=True, native_body_im=src_be)
-
-        if ps is not None or pe is not None:
-            # Merge with race baseline when constructing explicit byTargetRace[dr].bodyTypes[dbt] override
-            eff_s = dict(base_ts or {})
-            if ps:
-                eff_s.update(ps)
-            node: dict[str, Any] = {k: round(float(v), 3) for k, v in eff_s.items() if not (k in ("scaleX", "scaleY", "strength") and abs(v - 1.0) < 0.015) and not (k in ("offsetX", "offsetY") and abs(v) < 0.003)}
-            if pe is not None:
-                eff_e = dict(base_te or {})
-                eff_e.update(pe)
-                clean_e = {k: round(float(v), 3) for k, v in eff_e.items() if not (k in ("scaleX", "scaleY", "strength") and abs(v - 1.0) < 0.015) and not (k in ("offsetX", "offsetY") and abs(v) < 0.003)}
-                if clean_e:
-                    node["east"] = clean_e
-            elif base_te:
-                clean_e = {k: round(float(v), 3) for k, v in base_te.items() if not (k in ("scaleX", "scaleY", "strength") and abs(v - 1.0) < 0.015) and not (k in ("offsetX", "offsetY") and abs(v) < 0.003)}
-                if clean_e and clean_e != {k: v for k, v in node.items() if k != "east"}:
-                    node["east"] = clean_e
-
-            if node:
-                anode = app_sec.setdefault(adn, {})
-                anode.pop("default", None)  # Never retain unscoped apparel.default
-                tr_map = anode.setdefault("byTargetRace", {})
-                r_node = tr_map.setdefault(dr, {})
-                bt_map = r_node.setdefault("bodyTypes", {})
-                bt_map[dbt] = node
-                updated += 1
-                print(f"[OK] {adn:38s} ({dr}/{dbt}) -> cS={ms['clip_pct']:4.1f}% cE={me['clip_pct']:4.1f}% wr={ms['width_ratio']:.2f}/{me['width_ratio']:.2f} | {node}")
-                continue
-
-        print(f"[NOOP] {adn:38s} clean under race baseline (cS={ms['clip_pct']:4.1f}% cE={me['clip_pct']:4.1f}%)")
-
-    pa.TUNING_JSON.write_text(json.dumps(tuning_db, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
-    print(f"\nUpdated {updated} target-scoped (byTargetRace) apparel overrides in {pa.TUNING_JSON}")
+        try:
+            result=search(data['apparel'][name],race,bt,db,rules)
+        except ValueError as ex:
+            result={'key':f'{name}/{race}/{bt}','error':str(ex),'needsReview':True}
+        report['cases'].append(result)
+        print(result['key'], result.get('error') or result.get('proposal') or 'baseline',flush=True)
+    if report['cases']: report['assembly']=engine.digest(engine.PROBE.with_name(engine.MOD))
+    path=QA/f'{args.tag}.json'
+    path.write_text(json.dumps(report,indent=2)+'\n','utf8')
+    print(path)
 
 
-if __name__ == "__main__":
-    main()
+if __name__=='__main__': main()

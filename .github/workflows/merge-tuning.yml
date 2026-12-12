@@ -40,11 +40,36 @@ jobs:
                       dst[k] = v
 
           if "races" in patch:
-              base.setdefault("races", {})
-              deep_merge(base["races"], patch["races"])
-          if "apparel" in patch:
-              base.setdefault("apparel", {})
-              deep_merge(base["apparel"], patch["apparel"])
+              raise SystemExit("Rejected: race-level overrides are not allowed in community merges.")
+          if "apparel" not in patch or not isinstance(patch["apparel"], dict):
+              raise SystemExit("Rejected: missing apparel object.")
+
+          base.setdefault("apparel", {})
+          merged_count = 0
+          for app_key, app_node in patch["apparel"].items():
+              if not isinstance(app_node, dict) or "default" in app_node:
+                  raise SystemExit(f"Rejected: unscoped apparel.default is not allowed ({app_key}).")
+              btr = app_node.get("byTargetRace")
+              if not isinstance(btr, dict) or not btr:
+                  raise SystemExit(f"Rejected: missing byTargetRace for {app_key}.")
+              for race_key, race_node in btr.items():
+                  if not isinstance(race_node, dict) or "default" in race_node:
+                      raise SystemExit(f"Rejected: all-bodyTypes default is not allowed ({app_key}/{race_key}).")
+                  bts = race_node.get("bodyTypes")
+                  if not isinstance(bts, dict) or not bts:
+                      raise SystemExit(f"Rejected: missing concrete bodyTypes for {app_key}/{race_key}.")
+                  dst_bts = (
+                      base["apparel"]
+                      .setdefault(app_key, {})
+                      .setdefault("byTargetRace", {})
+                      .setdefault(race_key, {})
+                      .setdefault("bodyTypes", {})
+                  )
+                  for bt_key, bt_val in bts.items():
+                      dst_bts[bt_key] = bt_val
+                      merged_count += 1
+          if merged_count == 0:
+              raise SystemExit("Rejected: no concrete single-bodyType single-apparel leaf rules found.")
 
           target.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
           print(f"Merged issue #{os.environ['ISSUE_NUMBER']} into {target}")

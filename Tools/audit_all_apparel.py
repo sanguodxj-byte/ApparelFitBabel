@@ -121,13 +121,14 @@ def main() -> None:
     races = db["races"]
     pkg_map = ab.build_pkg_dir_map()
 
-    ref_races = list(dict.fromkeys(["Human", "Axolotl"] + block_races))
+    ref_races = list(dict.fromkeys(["Human", "Axolotl", "Ratkin"] + block_races))
     branch_bodies = ab.resolve_branch_body_pngs(db, pkg_map, ref_races)
 
-    t_human_s = Image.open(branch_bodies[("Human", "Female")]["south"]).convert("RGBA").resize((192, 192), Image.Resampling.LANCZOS)
-    t_human_e = Image.open(branch_bodies[("Human", "Female")]["east"]).convert("RGBA").resize((192, 192), Image.Resampling.LANCZOS)
-    t_axo_s = Image.open(branch_bodies[("Axolotl", "Thin")]["south"]).convert("RGBA").resize((192, 192), Image.Resampling.LANCZOS)
-    t_axo_e = Image.open(branch_bodies[("Axolotl", "Thin")]["east"]).convert("RGBA").resize((192, 192), Image.Resampling.LANCZOS)
+    targets = {
+        pair: tuple(Image.open(branch_bodies[pair][d]).convert("RGBA").resize(
+            (192, 192), Image.Resampling.LANCZOS) for d in ("south", "east"))
+        for pair in {pa.fit_engine.reference_target(sr) for sr in block_races}
+    }
 
     all_items = resolve_all_block_apparel(db, pkg_map, block_races)
     filter_defs = {d.strip() for d in args.defs.split(",") if d.strip()} if args.defs else None
@@ -142,12 +143,8 @@ def main() -> None:
         adn = it["defName"]
         sr, sbt = it["srcRace"], it["srcBt"]
         src_sil = races[sr]["profiles"][sbt]
-        if sr == "Human":
-            dr, dbt = "Axolotl", "Thin"
-            bs, be = t_axo_s, t_axo_e
-        else:
-            dr, dbt = "Human", "Female"
-            bs, be = t_human_s, t_human_e
+        dr, dbt = pa.fit_engine.reference_target(sr)
+        bs, be = targets[(dr, dbt)]
         dst_sil = races[dr]["profiles"][dbt]
 
         as_im = Image.open(it["south"]).convert("RGBA")

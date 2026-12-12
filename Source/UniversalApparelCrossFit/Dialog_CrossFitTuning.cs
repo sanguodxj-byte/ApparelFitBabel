@@ -467,10 +467,12 @@ namespace UniversalApparelCrossFit
 
         private void StartCommunityUpload()
         {
-            var rules = CrossFitTuningExporter.FilterNonNeutral(settings.CustomTunings);
+            var rules = CrossFitTuningExporter.FilterUploadableLeafRules(settings.CustomTunings);
             if (rules.Count == 0)
             {
-                SetBanner(T("HACF_Tune_NothingToExport", "No modified tuning parameters to upload yet."), ErrorColor);
+                SetBanner(
+                    T("HACF_Tune_UploadLeafOnly", "Community upload only accepts single-bodyType single-apparel rules (select a specific Target Race, Body Type, and Apparel)."),
+                    ErrorColor);
                 return;
             }
 

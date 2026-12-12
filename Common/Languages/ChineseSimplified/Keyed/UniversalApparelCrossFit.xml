@@ -3,26 +3,34 @@
   <HACF_Category>通用服装适配</HACF_Category>
   <HACF_EnableMeshDeformation>启用跨种族服装网格适配</HACF_EnableMeshDeformation>
   <HACF_EnableMeshDeformation_Desc>运行时网格顶点形变总开关。关闭后，所有角色将直接使用原版服装网格渲染。</HACF_EnableMeshDeformation_Desc>
-  <HACF_UnlockCrossRaceWearing>解锁跨种族服装穿戴（HAR CanWear）</HACF_UnlockCrossRaceWearing>
-  <HACF_UnlockCrossRaceWearing_Desc>允许已启用适配的种族穿戴其他种族的服装；在下方列表中关闭适配的种族将完全退回原版 / HAR 穿戴限制。</HACF_UnlockCrossRaceWearing_Desc>
+  <HACF_UnlockCrossRaceWearing>解锁跨种族服装相互限制（HAR CanWear）</HACF_UnlockCrossRaceWearing>
+  <HACF_UnlockCrossRaceWearing_Desc>解除跨种族穿戴限制。原版人类穿第三方模组服装时，始终沿用原有穿戴规则和图形。</HACF_UnlockCrossRaceWearing_Desc>
+  <HACF_UnlockScope_All>全部种族服装</HACF_UnlockScope_All>
+  <HACF_UnlockScope_Adapted>已适配种族服装</HACF_UnlockScope_Adapted>
+  <HACF_UnlockScope_Desc>全部种族服装适用于已加载的类人种族。已适配种族服装仅适用于已开启适配且具备轮廓的种族。\n两种范围均不接管原版人类穿第三方模组服装的情况。</HACF_UnlockScope_Desc>
   <HACF_DeformStrength>形变适配强度</HACF_DeformStrength>
   <HACF_DeformStrength_Desc>控制服装网格顶点从源种族轮廓向目标种族轮廓形变的比例。</HACF_DeformStrength_Desc>
   <HACF_ResetDefaults>恢复默认设置</HACF_ResetDefaults>
   <HACF_RuntimeStats>已载入种族配置：{0}  ·  已映射服装：{1}  ·  当前缓存网格对：{2}</HACF_RuntimeStats>
 
-  <HACF_RaceListHeader>已加载并支持的种族（已启用 {0} / {1}）</HACF_RaceListHeader>
-  <HACF_RaceListHint>点击条目开关适配，关闭后退回原版逻辑</HACF_RaceListHint>
+  <HACF_RaceListHeader>已加载种族（共 {0} · 已适配 {1} · 已开启限制 {2}）</HACF_RaceListHeader>
+  <HACF_RaceListHint>默认全解锁，右侧按钮可针对单个种族开启限制</HACF_RaceListHint>
   <HACF_SearchPlaceholder>筛选种族名称、defName 或来源模组...</HACF_SearchPlaceholder>
-  <HACF_EnableAll>全部启用</HACF_EnableAll>
-  <HACF_DisableAll>全部禁用</HACF_DisableAll>
-  <HACF_NoLoadedRaces>当前未检测到已加载且受支持的类人种族。</HACF_NoLoadedRaces>
+  <HACF_UnlockAll>全部解锁</HACF_UnlockAll>
+  <HACF_EnableAll>全部适配</HACF_EnableAll>
+  <HACF_DisableAll>禁用适配</HACF_DisableAll>
+  <HACF_NoLoadedRaces>当前未检测到已加载的类人种族。</HACF_NoLoadedRaces>
   <HACF_NoMatchingRaces>没有符合当前筛选条件的种族。</HACF_NoMatchingRaces>
 
-  <HACF_Status_Active>已启用</HACF_Status_Active>
-  <HACF_Status_Disabled>已禁用（原版）</HACF_Status_Disabled>
-  <HACF_Status_GlobalOff>已全局关闭</HACF_Status_GlobalOff>
+  <HACF_Status_Active>已适配</HACF_Status_Active>
+  <HACF_Status_Disabled>未适配</HACF_Status_Disabled>
+  <HACF_Status_Unprofiled>无轮廓</HACF_Status_Unprofiled>
+  <HACF_Status_GlobalOff>已关闭</HACF_Status_GlobalOff>
+  <HACF_Restrict_Off>已解锁</HACF_Restrict_Off>
+  <HACF_Restrict_On>已限制</HACF_Restrict_On>
+  <HACF_RestrictBtnTip>切换 {0} 的跨种族服装限制：\n· 已解锁（默认）：允许与其他种族互穿服装\n· 已限制：恢复该种族原生的 HAR 服装穿戴限制（双向生效）</HACF_RestrictBtnTip>
 
-  <HACF_RaceRowTip>{0}（{1}）\n来源模组：{2}\n支持体型：{3}\n点击切换该种族的服装适配开关；关闭后该种族的穿戴限制、贴图回退与网格形变均退回原版 / HAR 逻辑。</HACF_RaceRowTip>
+  <HACF_RaceRowTip>{0}（{1}）\n来源模组：{2}\n支持体型：{3}\n点击行开关该种族的网格形变适配；点击右侧按钮可单独开启或关闭该种族的服装穿戴限制。</HACF_RaceRowTip>
 
   <HACF_OpenTuningWorkbench>微调与社区上传工作台</HACF_OpenTuningWorkbench>
   <HACF_OpenTuningWorkbench_Desc>打开实时参数微调工作台，按种族、体型或单件服装微调偏移/缩放并支持一键上传至社区仓库。</HACF_OpenTuningWorkbench_Desc>
@@ -57,6 +65,7 @@
   <HACF_Tune_UploadCommunity>一键上传至社区</HACF_Tune_UploadCommunity>
   <HACF_Tune_Uploading>正在上传至社区...</HACF_Tune_Uploading>
   <HACF_Tune_NothingToExport>当前还没有任何已修改的微调参数。</HACF_Tune_NothingToExport>
+  <HACF_Tune_UploadLeafOnly>社区上传仅接受「单种族 + 单体型 + 单件服装」的细粒度规则，请先选择具体的目标种族、体型与服装。</HACF_Tune_UploadLeafOnly>
   <HACF_Tune_CopiedJson>已复制 {0} 条微调规则 JSON 到剪贴板。</HACF_Tune_CopiedJson>
   <HACF_Tune_ExportedFile>已导出 JSON 至：{0}</HACF_Tune_ExportedFile>
   <HACF_Tune_UploadSuccessIssue>上传成功！已创建 GitHub Issue #{0}</HACF_Tune_UploadSuccessIssue>

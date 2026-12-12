@@ -29,7 +29,7 @@ namespace UniversalApparelCrossFit
             string submitter,
             string note)
         {
-            var validEntries = FilterNonNeutral(entries);
+            var validEntries = FilterUploadableLeafRules(entries);
             string summary = BuildSummary(validEntries);
 
             using var ms = new MemoryStream();
@@ -43,7 +43,7 @@ namespace UniversalApparelCrossFit
                 writer.WriteNumber("entryCount", validEntries.Count);
                 writer.WriteString("summary", summary);
                 writer.WritePropertyName("tuningOverrides");
-                WriteTuningOverridesObject(writer, validEntries);
+                WriteTuningOverridesObject(writer, validEntries, leafApparelOnly: true);
                 writer.WriteEndObject();
             }
             return Encoding.UTF8.GetString(ms.ToArray());
@@ -75,6 +75,29 @@ namespace UniversalApparelCrossFit
             return result;
         }
 
+        /// <summary>
+        /// Filters strictly to community-uploadable leaf rules:
+        /// single TargetRace + single BodyType + single Apparel only (no race-level or default rules).
+        /// </summary>
+        public static List<UserTuningEntry> FilterUploadableLeafRules(IReadOnlyList<UserTuningEntry> entries)
+        {
+            var result = new List<UserTuningEntry>();
+            if (entries == null) return result;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var e = entries[i];
+                if (e != null
+                    && !e.IsNeutral
+                    && !string.IsNullOrWhiteSpace(e.ApparelDefName)
+                    && !string.IsNullOrWhiteSpace(e.TargetRaceDefName)
+                    && !string.IsNullOrWhiteSpace(e.BodyTypeDefName))
+                {
+                    result.Add(e);
+                }
+            }
+            return result;
+        }
+
         private static string BuildSummary(List<UserTuningEntry> entries)
         {
             if (entries.Count == 0) return "Empty";
@@ -82,9 +105,9 @@ namespace UniversalApparelCrossFit
             return $"{entries[0].BuildDisplayLabel()} (+{entries.Count - 1} more)";
         }
 
-        private static void WriteTuningOverridesObject(Utf8JsonWriter writer, IReadOnlyList<UserTuningEntry> rawEntries)
+        private static void WriteTuningOverridesObject(Utf8JsonWriter writer, IReadOnlyList<UserTuningEntry> rawEntries, bool leafApparelOnly = false)
         {
-            var entries = FilterNonNeutral(rawEntries);
+            var entries = leafApparelOnly ? FilterUploadableLeafRules(rawEntries) : FilterNonNeutral(rawEntries);
 
             // Group race-level entries: race -> (default, bodyTypes)
             var raceGroups = new SortedDictionary<string, (UserTuningEntry def, SortedDictionary<string, UserTuningEntry> bts)>(StringComparer.OrdinalIgnoreCase);

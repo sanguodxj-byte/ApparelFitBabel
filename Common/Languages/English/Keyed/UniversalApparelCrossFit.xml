@@ -3,26 +3,34 @@
   <HACF_Category>Universal Apparel Cross-Fit</HACF_Category>
   <HACF_EnableMeshDeformation>Enable Runtime Mesh Vertex Deformation</HACF_EnableMeshDeformation>
   <HACF_EnableMeshDeformation_Desc>Master switch for runtime apparel mesh deformation. When disabled, all pawns render with vanilla apparel meshes.</HACF_EnableMeshDeformation_Desc>
-  <HACF_UnlockCrossRaceWearing>Unlock Cross-Race Apparel Wearing (HAR CanWear)</HACF_UnlockCrossRaceWearing>
-  <HACF_UnlockCrossRaceWearing_Desc>Allows enabled profiled races to wear apparel from other races. Races disabled below always fall back to vanilla/HAR wearing restrictions.</HACF_UnlockCrossRaceWearing_Desc>
+  <HACF_UnlockCrossRaceWearing>Unlock Cross-Race Apparel Restrictions (HAR CanWear)</HACF_UnlockCrossRaceWearing>
+  <HACF_UnlockCrossRaceWearing_Desc>Unlock cross-race apparel for eligible pairs. Humans wearing third-party apparel always use the original rules and graphics.</HACF_UnlockCrossRaceWearing_Desc>
+  <HACF_UnlockScope_All>All Races Apparel</HACF_UnlockScope_All>
+  <HACF_UnlockScope_Adapted>Adapted Races Only</HACF_UnlockScope_Adapted>
+  <HACF_UnlockScope_Desc>All Races covers loaded humanlike races. Adapted Races Only requires enabled profiles.\nBoth leave third-party apparel on humans unchanged.</HACF_UnlockScope_Desc>
   <HACF_DeformStrength>Deformation Strength</HACF_DeformStrength>
   <HACF_DeformStrength_Desc>Controls how strongly apparel vertices deform from the source silhouette to the target race silhouette.</HACF_DeformStrength_Desc>
   <HACF_ResetDefaults>Reset Defaults</HACF_ResetDefaults>
   <HACF_RuntimeStats>Loaded Race Profiles: {0}  ·  Mapped Apparel Defs: {1}  ·  Cached Mesh Pairs: {2}</HACF_RuntimeStats>
 
-  <HACF_RaceListHeader>Loaded &amp; Supported Races ({0} / {1} Enabled)</HACF_RaceListHeader>
-  <HACF_RaceListHint>Click a race to toggle (disabled falls back to vanilla logic)</HACF_RaceListHint>
+  <HACF_RaceListHeader>Loaded Races ({0} Total · {1} Adapted · {2} Restricted)</HACF_RaceListHeader>
+  <HACF_RaceListHint>All unlocked by default; use right button to re-enable restrictions</HACF_RaceListHint>
   <HACF_SearchPlaceholder>Filter by race name, defName, or source mod...</HACF_SearchPlaceholder>
-  <HACF_EnableAll>Enable All</HACF_EnableAll>
-  <HACF_DisableAll>Disable All</HACF_DisableAll>
-  <HACF_NoLoadedRaces>No loaded humanlike races with cross-fit profiles detected.</HACF_NoLoadedRaces>
+  <HACF_UnlockAll>Unlock All</HACF_UnlockAll>
+  <HACF_EnableAll>Adapt All</HACF_EnableAll>
+  <HACF_DisableAll>No Deform</HACF_DisableAll>
+  <HACF_NoLoadedRaces>No loaded humanlike races detected.</HACF_NoLoadedRaces>
   <HACF_NoMatchingRaces>No races match the current filter.</HACF_NoMatchingRaces>
 
-  <HACF_Status_Active>Enabled</HACF_Status_Active>
-  <HACF_Status_Disabled>Disabled (Vanilla)</HACF_Status_Disabled>
-  <HACF_Status_GlobalOff>Globally Off</HACF_Status_GlobalOff>
+  <HACF_Status_Active>Adapted</HACF_Status_Active>
+  <HACF_Status_Disabled>No Deform</HACF_Status_Disabled>
+  <HACF_Status_Unprofiled>No Profile</HACF_Status_Unprofiled>
+  <HACF_Status_GlobalOff>Off</HACF_Status_GlobalOff>
+  <HACF_Restrict_Off>Unlocked</HACF_Restrict_Off>
+  <HACF_Restrict_On>Restricted</HACF_Restrict_On>
+  <HACF_RestrictBtnTip>Toggle cross-race apparel restrictions for {0}:\n- Unlocked (default): mutual cross-race wearing allowed\n- Restricted: restores native HAR wearing restrictions for this race (both directions)</HACF_RestrictBtnTip>
 
-  <HACF_RaceRowTip>{0} ({1})\nSource Mod: {2}\nBody Types: {3}\nClick to toggle apparel adaptation for this race. When disabled, wearing rules, texture fallback, and mesh deformation all revert to vanilla/HAR logic.</HACF_RaceRowTip>
+  <HACF_RaceRowTip>{0} ({1})\nSource Mod: {2}\nBody Types: {3}\nClick the row to toggle mesh deformation adaptation; use the right button to re-enable native wearing restrictions for this race.</HACF_RaceRowTip>
 
   <HACF_OpenTuningWorkbench>Tuning &amp; Community Upload</HACF_OpenTuningWorkbench>
   <HACF_OpenTuningWorkbench_Desc>Open the live parameter tuning workbench to fine-tune offsets/scales per race, body type, or apparel and upload parameters to GitHub.</HACF_OpenTuningWorkbench_Desc>
@@ -57,6 +65,7 @@
   <HACF_Tune_UploadCommunity>Upload to Community</HACF_Tune_UploadCommunity>
   <HACF_Tune_Uploading>Uploading...</HACF_Tune_Uploading>
   <HACF_Tune_NothingToExport>No modified tuning parameters yet.</HACF_Tune_NothingToExport>
+  <HACF_Tune_UploadLeafOnly>Community upload only accepts single-bodyType single-apparel rules. Please select a specific Target Race, Body Type, and Apparel.</HACF_Tune_UploadLeafOnly>
   <HACF_Tune_CopiedJson>Copied {0} tuning rule(s) as JSON to clipboard.</HACF_Tune_CopiedJson>
   <HACF_Tune_ExportedFile>Exported JSON to: {0}</HACF_Tune_ExportedFile>
   <HACF_Tune_UploadSuccessIssue>Uploaded successfully! GitHub Issue #{0}</HACF_Tune_UploadSuccessIssue>

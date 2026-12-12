@@ -14,7 +14,14 @@ namespace UniversalApparelCrossFit
         public float[] Cx { get; set; } = Array.Empty<float>();
         public float[] Hw { get; set; } = Array.Empty<float>();
 
+        // Optional lower-leg silhouette [YBot..YFoot] for legged races (socks, boots, stockings, leg-rings)
+        public float YFoot { get; set; }
+        public float[] LegCx { get; set; } = Array.Empty<float>();
+        public float[] LegHw { get; set; } = Array.Empty<float>();
+
         public float Height => Math.Max(0.05f, YBot - YTop);
+        public bool HasLegs => YFoot > YBot + 0.03f && LegCx.Length >= 2 && LegHw.Length >= 2;
+        public float LegHeight => Math.Max(0.03f, YFoot - YBot);
 
         public void Sample(float frac, out float cx, out float hw)
         {
@@ -32,6 +39,22 @@ namespace UniversalApparelCrossFit
             cx = Cx[i0] * (1f - t) + Cx[i1] * t;
             hw = Hw[i0] * (1f - t) + Hw[i1] * t;
         }
+
+        public void SampleLeg(float legFrac, out float cx, out float hw)
+        {
+            int n = LegCx.Length;
+            if (n == 0)
+            {
+                Sample(1f, out cx, out hw);
+                return;
+            }
+            float f = Math.Clamp(legFrac, 0f, 1f) * (n - 1);
+            int i0 = Math.Clamp((int)MathF.Floor(f), 0, n - 1);
+            int i1 = Math.Clamp(i0 + 1, 0, n - 1);
+            float t = f - i0;
+            cx = LegCx[i0] * (1f - t) + LegCx[i1] * t;
+            hw = LegHw[i0] * (1f - t) + LegHw[i1] * t;
+        }
     }
 
     public sealed class BodyTypeSilhouette
@@ -39,12 +62,46 @@ namespace UniversalApparelCrossFit
         public DirSilhouette South { get; set; }
         public DirSilhouette East { get; set; }
         public DirSilhouette North { get; set; }
+        public float WaistFrac { get; set; } = 0.52f;
 
         public DirSilhouette ForRot(Rot4 rot)
         {
             if (rot == Rot4.North) return North ?? South;
             if (rot == Rot4.East || rot == Rot4.West) return East ?? South;
             return South;
+        }
+
+        public void ComputeWaistAnchor()
+        {
+            float[] shw = South?.Hw;
+            if (shw == null || shw.Length < 20)
+            {
+                WaistFrac = 0.52f;
+                return;
+            }
+            int n = shw.Length;
+            int cPeak = 4;
+            for (int i = 5; i <= 11 && i < n; i++)
+                if (shw[i] > shw[cPeak]) cPeak = i;
+            int hPeak = 14;
+            for (int i = 15; i <= 21 && i < n; i++)
+                if (shw[i] > shw[hPeak]) hPeak = i;
+
+            int wLo = Math.Max(8, cPeak + 1);
+            int wHi = Math.Min(17, hPeak - 1);
+            if (wHi >= wLo)
+            {
+                int wIdx = wLo;
+                for (int i = wLo + 1; i <= wHi; i++)
+                    if (shw[i] < shw[wIdx]) wIdx = i;
+                float refPeak = Math.Min(shw[cPeak], shw[hPeak]);
+                if (shw[wIdx] < refPeak * 0.94f)
+                {
+                    WaistFrac = Math.Clamp((float)wIdx / (n - 1), 0.42f, 0.64f);
+                    return;
+                }
+            }
+            WaistFrac = 0.52f;
         }
     }
 
@@ -93,6 +150,7 @@ namespace UniversalApparelCrossFit
         public float? ScaleX { get; set; }
         public float? ScaleY { get; set; }
         public float? Strength { get; set; }
+        public float? Stiffness { get; set; }
     }
 
     public sealed class TuningOverride
@@ -102,11 +160,12 @@ namespace UniversalApparelCrossFit
         public float ScaleX { get; set; } = 1f;
         public float ScaleY { get; set; } = 1f;
         public float? Strength { get; set; }
+        public float? Stiffness { get; set; }
         public DirTuning South { get; set; }
         public DirTuning East { get; set; }
         public DirTuning North { get; set; }
 
-        public void GetForRot(Rot4 rot, float defaultStrength, out float offX, out float offY, out float scaleX, out float scaleY, out float strength)
+        public void GetForRot(Rot4 rot, float defaultStrength, float defaultStiffness, out float offX, out float offY, out float scaleX, out float scaleY, out float strength, out float stiffness)
         {
             DirTuning d = rot == Rot4.North ? North : (rot == Rot4.East || rot == Rot4.West ? East : South);
             offX = d?.OffsetX ?? OffsetX;
@@ -114,6 +173,7 @@ namespace UniversalApparelCrossFit
             scaleX = d?.ScaleX ?? ScaleX;
             scaleY = d?.ScaleY ?? ScaleY;
             strength = d?.Strength ?? Strength ?? defaultStrength;
+            stiffness = d?.Stiffness ?? Stiffness ?? defaultStiffness;
         }
     }
 
@@ -150,8 +210,16 @@ namespace UniversalApparelCrossFit
         public static bool Loaded { get; private set; }
         public static string LoadedPath { get; private set; } = "";
 
-        public static void Load(string modRootDir)
+        public static void Load(string modRootDir) => Load(modRootDir, false);
+
+        public static void Load(string modRootDir, bool offline)
         {
+            Loaded = false;
+            try { FitRules.Load(modRootDir); }
+            catch (Exception ex) when (!offline)
+            {
+                Log.Warning($"[UniversalApparelCrossFit] Agent rules disabled: {ex.Message}");
+            }
             Races.Clear();
             ApparelOwner.Clear();
             SkipDeformApparel.Clear();
@@ -233,7 +301,10 @@ namespace UniversalApparelCrossFit
                                     North = ParseDir(btProp.Value, "north"),
                                 };
                                 if (btsil.South != null)
+                                {
+                                    btsil.ComputeWaistAnchor();
                                     rp.Profiles[btProp.Name] = btsil;
+                                }
                             }
                         }
 
@@ -244,10 +315,11 @@ namespace UniversalApparelCrossFit
 
                 LoadTuningOverrides(Path.Combine(modRootDir, "Common", "CrossFitProfiles", "tuning_overrides.json"));
                 Loaded = true;
-                Log.Message($"[UniversalApparelCrossFit] Loaded static zero-texture DB: {Races.Count} races, {ApparelOwner.Count} apparel mappings ({SkipDeformApparel.Count} non-torso skip), {RaceTunings.Count} race nodes, {ApparelTunings.Count} apparel nodes.");
+                if (!offline) Log.Message($"[UniversalApparelCrossFit] Loaded static zero-texture DB: {Races.Count} races, {ApparelOwner.Count} apparel mappings ({SkipDeformApparel.Count} non-torso skip), {RaceTunings.Count} race nodes, {ApparelTunings.Count} apparel nodes.");
             }
             catch (Exception ex)
             {
+                if (offline) throw;
                 Log.Error($"[UniversalApparelCrossFit] Failed to load profile DB: {ex}");
             }
         }
@@ -320,6 +392,7 @@ namespace UniversalApparelCrossFit
             if (el.TryGetProperty("scaleX", out var sx) && sx.ValueKind == JsonValueKind.Number) dt.ScaleX = sx.GetSingle();
             if (el.TryGetProperty("scaleY", out var sy) && sy.ValueKind == JsonValueKind.Number) dt.ScaleY = sy.GetSingle();
             if (el.TryGetProperty("strength", out var st) && st.ValueKind == JsonValueKind.Number) dt.Strength = st.GetSingle();
+            if (el.TryGetProperty("stiffness", out var sf) && sf.ValueKind == JsonValueKind.Number) dt.Stiffness = sf.GetSingle();
             return dt;
         }
 
@@ -331,6 +404,7 @@ namespace UniversalApparelCrossFit
             if (el.TryGetProperty("scaleX", out var sx) && sx.ValueKind == JsonValueKind.Number) t.ScaleX = sx.GetSingle();
             if (el.TryGetProperty("scaleY", out var sy) && sy.ValueKind == JsonValueKind.Number) t.ScaleY = sy.GetSingle();
             if (el.TryGetProperty("strength", out var st) && st.ValueKind == JsonValueKind.Number) t.Strength = st.GetSingle();
+            if (el.TryGetProperty("stiffness", out var sf) && sf.ValueKind == JsonValueKind.Number) t.Stiffness = sf.GetSingle();
             t.South = ParseDirTuning(el, "south");
             t.East = ParseDirTuning(el, "east");
             t.North = ParseDirTuning(el, "north");
@@ -399,7 +473,8 @@ namespace UniversalApparelCrossFit
             var app = apparelDef.apparel;
             if (app == null) return true;
 
-            if (!app.developmentalStageFilter.Has(DevelopmentalStage.Adult))
+            if (!app.developmentalStageFilter.Has(DevelopmentalStage.Adult)
+                && !app.developmentalStageFilter.Has(DevelopmentalStage.Child))
                 return true;
 
             var layers = app.layers;
@@ -410,6 +485,69 @@ namespace UniversalApparelCrossFit
             if (bpgs != null && bpgs.Count > 0 && !bpgs.Contains(BodyPartGroupDefOf.Torso))
                 return true;
 
+            return false;
+        }
+
+        /// <summary>
+        /// Returns silhouette-preservation stiffness [0..1] for heavy armor and child apparel so rigid
+        /// plates, mech frames, and child outfits preserve their original prototype rather than being
+        /// over-squeezed onto slender silhouettes.
+        /// </summary>
+        public static float ResolveDefaultStiffness(ThingDef apparelDef, Pawn pawn)
+        {
+            if (apparelDef?.apparel == null) return 0f;
+
+            bool isChildWearer = pawn?.story?.bodyType == BodyTypeDefOf.Child;
+            bool isChildOnlyApparel = !apparelDef.apparel.developmentalStageFilter.Has(DevelopmentalStage.Adult)
+                && apparelDef.apparel.developmentalStageFilter.Has(DevelopmentalStage.Child);
+            if (isChildWearer || isChildOnlyApparel)
+                return 0.62f;
+
+            float sharp = 0f;
+            float blunt = 0f;
+            try
+            {
+                sharp = apparelDef.GetStatValueAbstract(StatDefOf.ArmorRating_Sharp);
+                blunt = apparelDef.GetStatValueAbstract(StatDefOf.ArmorRating_Blunt);
+            }
+            catch { }
+
+            string dn = apparelDef.defName ?? string.Empty;
+            var tags = apparelDef.apparel.tags;
+            bool hasUltraTag = ContainsAnyIgnoreCase(dn, "Cataphract", "Bulgasal", "Myeongil", "Exosuit", "SiegeArmor", "HeavyPower", "MechArmor", "PowerArmorHeavy");
+            bool hasHeavyTag = ContainsAnyIgnoreCase(dn, "PowerArmor", "Marine", "Recon", "Plate", "Carapace", "Powered", "HeavyArmor");
+            bool hasArmorWord = ContainsAnyIgnoreCase(dn, "Armor", "Armour");
+
+            if (tags != null)
+            {
+                for (int i = 0; i < tags.Count; i++)
+                {
+                    string t = tags[i];
+                    if (string.IsNullOrEmpty(t)) continue;
+                    if (ContainsAnyIgnoreCase(t, "Cataphract", "Mech", "Siege"))
+                        hasUltraTag = true;
+                    if (ContainsAnyIgnoreCase(t, "SpacerMilitary", "PrestigeCombatGear", "RoyalCombatGear", "PowerArmor", "HeavyArmor", "EVA"))
+                        hasHeavyTag = true;
+                }
+            }
+
+            if (sharp >= 1.0f || (hasUltraTag && sharp >= 0.55f))
+                return 0.70f;
+
+            if (sharp >= 0.72f || blunt >= 0.45f || (hasHeavyTag && sharp >= 0.35f) || (hasArmorWord && sharp >= 0.45f))
+                return 0.58f;
+
+            return 0f;
+        }
+
+        private static bool ContainsAnyIgnoreCase(string text, params string[] needles)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            for (int i = 0; i < needles.Length; i++)
+            {
+                if (text.IndexOf(needles[i], StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+            }
             return false;
         }
 
@@ -535,13 +673,22 @@ namespace UniversalApparelCrossFit
         {
             if (!parent.TryGetProperty(key, out var el) || el.ValueKind != JsonValueKind.Object)
                 return null;
-            return new DirSilhouette
+            var dir = new DirSilhouette
             {
                 YTop = el.GetProperty("yTop").GetSingle(),
                 YBot = el.GetProperty("yBot").GetSingle(),
                 Cx = ReadFloatArray(el.GetProperty("cx")),
                 Hw = ReadFloatArray(el.GetProperty("hw")),
             };
+            if (el.TryGetProperty("yFoot", out var yfEl) && yfEl.ValueKind == JsonValueKind.Number &&
+                el.TryGetProperty("legCx", out var lcxEl) && lcxEl.ValueKind == JsonValueKind.Array &&
+                el.TryGetProperty("legHw", out var lhwEl) && lhwEl.ValueKind == JsonValueKind.Array)
+            {
+                dir.YFoot = yfEl.GetSingle();
+                dir.LegCx = ReadFloatArray(lcxEl);
+                dir.LegHw = ReadFloatArray(lhwEl);
+            }
+            return dir;
         }
 
         private static float[] ReadFloatArray(JsonElement arr)

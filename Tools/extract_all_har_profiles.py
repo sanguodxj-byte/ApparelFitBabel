@@ -211,12 +211,27 @@ def extract_branch_silhouettes(dmap: dict[str, Path], race_dn: str = "") -> dict
     elif is_bean:
         yb_px = yb_raw
     else:
-        s0 = yt_px + int(0.38 * rem_span)
-        s1 = yt_px + int(0.72 * rem_span)
         hw_sm = np.convolve(hw_row, np.ones(5) / 5.0, mode="same")
+        c0 = yt_px + int(0.16 * rem_span)
+        c1 = yt_px + int(0.44 * rem_span)
+        y_chest = c0 + int(np.argmax(hw_sm[c0 : c1 + 1])) if c1 > c0 else yt_px + int(0.28 * rem_span)
+        w0 = max(y_chest + 1, yt_px + int(0.34 * rem_span))
+        w1 = yt_px + int(0.56 * rem_span)
+        y_waist = w0 + int(np.argmin(hw_sm[w0 : w1 + 1])) if w1 > w0 + 2 else yt_px + int(0.46 * rem_span)
+        s0 = max(y_waist + 2, yt_px + int(0.48 * rem_span))
+        s1 = yt_px + int(0.74 * rem_span)
+        if s1 <= s0:
+            s0 = yt_px + int(0.46 * rem_span)
+            s1 = yt_px + int(0.74 * rem_span)
         y_hip = s0 + int(np.argmax(hw_sm[s0 : s1 + 1]))
-        torso_span = int(round((y_hip - yt_px) / 0.74))
-        torso_span = max(int(0.54 * rem_span), min(int(0.84 * rem_span), torso_span))
+        torso_span = int(round((y_hip - yt_px) / 0.77))
+        t0 = min(yb_raw - 1, y_hip + max(2, int(0.05 * rem_span)))
+        t1 = min(yb_raw, yt_px + int(0.78 * rem_span))
+        if t1 > t0 + 2:
+            y_pinch = t0 + int(np.argmin(hw_sm[t0 : t1 + 1]))
+            if hw_sm[y_pinch] < 0.82 * hw_sm[y_hip]:
+                torso_span = min(torso_span, y_pinch - yt_px)
+        torso_span = max(int(0.66 * rem_span), min(int(0.84 * rem_span), torso_span))
         yb_px = min(yb_raw, yt_px + torso_span)
 
     yt_norm = yt_px / hs
@@ -224,6 +239,8 @@ def extract_branch_silhouettes(dmap: dict[str, Path], race_dn: str = "") -> dict
 
     out: dict[str, dict[str, Any]] = {}
     south_hw_ref = np.full(N_SAMPLES, chest_hw, dtype=np.float64)
+    south_leg_hw_ref: np.ndarray | None = None
+    south_cx_med = 0.5
 
     for d in DIRS:
         md = masks[d]
@@ -261,6 +278,18 @@ def extract_branch_silhouettes(dmap: dict[str, Path], race_dn: str = "") -> dict
         xmax_a = np.interp(idx, idx[valid], xmax_a[valid])
 
         if d == "south":
+            cx_raw = 0.5 * (xmin_a + xmax_a)
+            south_cx_med = float(np.median(cx_raw[3:11]))
+            # Strip asymmetric baked appendages on south body textures (e.g. side-protruding tails/wings)
+            # while preserving naturally symmetric wide/fat/curvy body silhouettes.
+            if (not is_slime) and race_dn != "Human":
+                for i in range(N_SAMPLES):
+                    dl = max(0.0, south_cx_med - xmin_a[i])
+                    dr = max(0.0, xmax_a[i] - south_cx_med)
+                    if dl > dr * 1.35 + 0.015:
+                        xmin_a[i] = south_cx_med - (dr * 1.15 + 0.010)
+                    elif dr > dl * 1.35 + 0.015:
+                        xmax_a[i] = south_cx_med + (dl * 1.15 + 0.010)
             cx_a = 0.5 * (xmin_a + xmax_a)
             hw_a = np.maximum(1.0 / wd, 0.5 * (xmax_a - xmin_a))
             if is_slime:
@@ -279,14 +308,17 @@ def extract_branch_silhouettes(dmap: dict[str, Path], race_dn: str = "") -> dict
         elif d == "east":
             up_xmin = float(np.median(xmin_a[4:12]))
             up_xmax = float(np.median(xmax_a[4:12]))
-            up_w = max(0.06, up_xmax - up_xmin)
             if is_slime:
                 xmax_a[11:] = np.minimum(xmax_a[11:], up_xmax + 0.020)
                 xmin_a[11:] = np.maximum(xmin_a[11:], up_xmin - 0.015)
-            for i in range(N_SAMPLES):
-                max_depth = min(2.0 * south_hw_ref[i] * 0.96, up_w * 1.42)
-                if xmax_a[i] - xmin_a[i] > max_depth:
-                    xmin_a[i] = xmax_a[i] - max_depth
+            elif race_dn != "Human":
+                # Strip rear (-X) baked tail overhangs relative to upper-back spine without
+                # letting large front (+X) bust protrusions chop off the actual spine.
+                spine_ref = float(np.percentile(xmin_a[4:13], 35))
+                for i in range(N_SAMPLES):
+                    min_allowed_back = spine_ref - max(0.085, south_hw_ref[i] * 0.65)
+                    if xmin_a[i] < min_allowed_back:
+                        xmin_a[i] = min_allowed_back
             cx_a = 0.5 * (xmin_a + xmax_a)
             hw_a = np.maximum(1.0 / wd, 0.5 * (xmax_a - xmin_a))
         else:
@@ -297,20 +329,101 @@ def extract_branch_silhouettes(dmap: dict[str, Path], race_dn: str = "") -> dict
                 xmax_a[i] = min(xmax_a[i], up_cx + lim)
             cx_a = 0.5 * (xmin_a + xmax_a)
             hw_a = np.maximum(1.0 / wd, 0.5 * (xmax_a - xmin_a))
+            if not is_slime:
+                for i in range(4, 17):
+                    hw_a[i] = max(hw_a[i], south_hw_ref[i] * 0.98)
 
         if N_SAMPLES >= 5:
+            # Prevent rounded bottom foot-tips on bean races (e.g. Ratkin east) from collapsing
+            # hw[-1] to ~0.004, which otherwise causes extreme 3x bell-ballooning or hem pinch.
+            if is_bean and d != "south":
+                ref_lo_hw = float(np.median(hw_a[14:20]))
+                min_tip_hw = max(0.035, ref_lo_hw * 0.68)
+                for i in range(19, N_SAMPLES):
+                    if hw_a[i] < min_tip_hw:
+                        hw_a[i] = min_tip_hw
             cx_s = cx_a.copy()
             hw_s = hw_a.copy()
             cx_s[1:-1] = 0.25 * cx_a[:-2] + 0.5 * cx_a[1:-1] + 0.25 * cx_a[2:]
-            hw_s[1:-1] = 0.25 * hw_a[:-2] + 0.5 * hw_a[1:-1] + 0.25 * hw_a[2:]
+            hw_s[1:-1] = np.maximum(hw_a[1:-1] * 0.985, 0.25 * hw_a[:-2] + 0.5 * hw_a[1:-1] + 0.25 * hw_a[2:])
             cx_a, hw_a = cx_s, hw_s
 
-        out[d] = {
+        d_out: dict[str, Any] = {
             "yTop": round(d_ytop, 4),
             "yBot": round(d_ybot, 4),
             "cx": [round(float(v), 4) for v in cx_a],
             "hw": [round(float(v), 4) for v in hw_a],
         }
+
+        # Extract lower-leg silhouette [yBot..yFoot] for legged races so socks, boots,
+        # stockings, and leg-rings align cleanly across legged-to-legged cross-fits.
+        if (not is_bean) and (not is_slime):
+            d_yfoot = float(yd_all.max()) / hd
+            if d_yfoot > d_ybot + 0.04:
+                n_leg = 9
+                ly0 = d_ybot * hd
+                ly1 = d_yfoot * hd
+                lspan = max(4.0, ly1 - ly0)
+                lband = max(1, int(round(lspan * 0.04)))
+                lxmin = np.zeros(n_leg, dtype=np.float64)
+                lxmax = np.zeros(n_leg, dtype=np.float64)
+                lvalid = np.zeros(n_leg, dtype=bool)
+                for li in range(n_leg):
+                    lf = li / (n_leg - 1)
+                    lyc = int(round(ly0 + lf * lspan))
+                    r0 = max(0, lyc - lband)
+                    r1 = min(hd, lyc + lband + 1)
+                    rx = np.where(md[r0:r1, :].any(axis=0))[0]
+                    if len(rx) >= 2:
+                        lxmin[li] = float(rx[0]) / wd
+                        lxmax[li] = float(rx[-1]) / wd
+                        lvalid[li] = True
+                if lvalid.sum() >= 3:
+                    lidx = np.arange(n_leg)
+                    lxmin = np.interp(lidx, lidx[lvalid], lxmin[lvalid])
+                    lxmax = np.interp(lidx, lidx[lvalid], lxmax[lvalid])
+                    # Strip baked appendages from lower-leg silhouettes (e.g. Dragonian baked East/North dragon tail)
+                    if d == "south":
+                        if race_dn != "Human":
+                            for li in range(n_leg):
+                                dl = max(0.0, south_cx_med - lxmin[li])
+                                dr = max(0.0, lxmax[li] - south_cx_med)
+                                if dl > dr * 1.35 + 0.015:
+                                    lxmin[li] = south_cx_med - (dr * 1.15 + 0.010)
+                                elif dr > dl * 1.35 + 0.015:
+                                    lxmax[li] = south_cx_med + (dl * 1.15 + 0.010)
+                    elif d == "east":
+                        leg_ref = south_leg_hw_ref if south_leg_hw_ref is not None else np.full(n_leg, float(south_hw_ref[-1]))
+                        torso_bot_hw = max(0.04, float(hw_a[-1]))
+                        for li in range(n_leg):
+                            max_leg_depth = min(2.0 * float(leg_ref[li]) * 0.98, 2.0 * torso_bot_hw * 1.18)
+                            if lxmax[li] - lxmin[li] > max_leg_depth:
+                                # RimWorld east faces +X; baked tails protrude to the rear (-X), so trim from lxmin
+                                lxmin[li] = lxmax[li] - max_leg_depth
+                    else:
+                        leg_ref = south_leg_hw_ref if south_leg_hw_ref is not None else np.full(n_leg, float(south_hw_ref[-1]))
+                        leg_up_cx = float(np.median(cx_a[4:12]))
+                        for li in range(n_leg):
+                            lim = float(leg_ref[li]) * 1.06
+                            lxmin[li] = max(lxmin[li], leg_up_cx - lim)
+                            lxmax[li] = min(lxmax[li], leg_up_cx + lim)
+                    lcx = 0.5 * (lxmin + lxmax)
+                    lhw = np.maximum(0.015, 0.5 * (lxmax - lxmin))
+                    # Anchor index 0 continuously to torso bottom (yBot)
+                    lcx[0] = float(cx_a[-1])
+                    lhw[0] = float(hw_a[-1])
+                    # Mild 3-tap smoothing on interior leg samples
+                    lcx_s = lcx.copy()
+                    lhw_s = lhw.copy()
+                    lcx_s[1:-1] = 0.25 * lcx[:-2] + 0.5 * lcx[1:-1] + 0.25 * lcx[2:]
+                    lhw_s[1:-1] = 0.25 * lhw[:-2] + 0.5 * lhw[1:-1] + 0.25 * lhw[2:]
+                    if d == "south":
+                        south_leg_hw_ref = lhw_s.copy()
+                    d_out["yFoot"] = round(d_yfoot, 4)
+                    d_out["legCx"] = [round(float(v), 4) for v in lcx_s]
+                    d_out["legHw"] = [round(float(v), 4) for v in lhw_s]
+
+        out[d] = d_out
 
     return out
 
@@ -671,6 +784,9 @@ def scan_mod_races_and_apparel(mod_dir: Path) -> tuple[list[dict], dict[str, dic
                 "ParentName": parent,
                 "label": label,
                 "bodyTypes": bts,
+                "adultGraphics": [e.get("For") for e in el.findall(
+                    ".//graphicPaths/body//Age[@For='HumanlikeAdult']//BodyType")
+                    if e.get("For") in bt_bps and not e.get("MayRequire")],
                 "defaultBodyPath": def_bp,
                 "btBodyPaths": bt_bps,
                 "customDrawSize": draw_sz,
@@ -712,6 +828,7 @@ def scan_mod_races_and_apparel(mod_dir: Path) -> tuple[list[dict], dict[str, dic
             "defName": dn,
             "label": rec["label"],
             "bodyTypes": bts,
+            "adultGraphics": rec.get("adultGraphics", []),
             "defaultBodyPath": def_bp,
             "btBodyPaths": bt_bps,
             "customDrawSize": parse_vec2(draw_sz, (1.0, 1.0)),
@@ -815,7 +932,14 @@ def main() -> None:
             if dn in races_db:
                 continue
 
-            adult_bts = [bt for bt in r["bodyTypes"] if bt in ADULT_BODY_TYPES]
+            # HAR mods may use race-owned BodyTypeDefs outside the vanilla five.
+            adult_bts = [bt for bt in r["bodyTypes"]
+                         if bt in ADULT_BODY_TYPES or
+                         (not re.search(r"baby|child|infant|juvenile|toddler",bt,re.I)
+                          and (bt in r["btBodyPaths"] or
+                               (r["defaultBodyPath"] or "").endswith("_"+bt)))]
+            for bt in r.get("adultGraphics", []):
+                if bt not in adult_bts: adult_bts.append(bt)
             if not adult_bts:
                 adult_bts = ["Female", "Thin"]
 
@@ -888,6 +1012,12 @@ def main() -> None:
         for adn, arec in sorted(app_recs.items()):
             owner_dn = "Alien_Destrier" if ("destrier" in adn.lower() and "Alien_Destrier" in races_db) else primary_race
             if adn not in apparel_owner:
+                # A multi-race package can distribute a garment exclusively for a sibling.
+                siblings = [r for r in races_db.values() if r["packageId"]==races_db[owner_dn]["packageId"]]
+                if len(siblings)>1:
+                    matches = [r["defName"] for r in siblings if any(
+                        resolve_tex_dirs(tex_roots, arec["wgp"]+"_"+bt) for bt in r["adultBodyTypes"])]
+                    if len(matches)==1: owner_dn=matches[0]
                 apparel_owner[adn] = owner_dn
                 is_skip, reason = classify_apparel_skip(arec, races_db[owner_dn], tex_roots)
                 if is_skip:

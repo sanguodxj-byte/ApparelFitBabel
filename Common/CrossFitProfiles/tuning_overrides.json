@@ -1952,10 +1952,9 @@
             "Female": {
               "scaleX": 1.03,
               "east": {
-                "scaleX": 1.32,
-                "scaleY": 1.08,
-                "offsetX": -0.035,
-                "offsetY": -0.015
+                "scaleX": 1.34,
+                "scaleY": 1.12,
+                "offsetX": 0.02
               }
             }
           }
@@ -1992,6 +1991,14 @@
               }
             }
           }
+        }
+      }
+    },
+    "RK_FrillOnepiece": {
+      "default": {
+        "east": {
+          "scaleX": 0.84,
+          "offsetX": 0.015
         }
       }
     }

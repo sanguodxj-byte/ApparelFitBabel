@@ -11,6 +11,7 @@ namespace UniversalApparelCrossFit
         public readonly string DisplayName;
         public readonly string SourceModName;
         public readonly bool IsCore;
+        public readonly bool HasProfile;
         public readonly int LoadOrder;
         public readonly int BodyTypeCount;
         public readonly string BodyTypesSummary;
@@ -21,6 +22,7 @@ namespace UniversalApparelCrossFit
             string displayName,
             string sourceModName,
             bool isCore,
+            bool hasProfile,
             int loadOrder,
             int bodyTypeCount,
             string bodyTypesSummary)
@@ -29,6 +31,7 @@ namespace UniversalApparelCrossFit
             DisplayName = string.IsNullOrWhiteSpace(displayName) ? DefName : displayName;
             SourceModName = sourceModName ?? string.Empty;
             IsCore = isCore;
+            HasProfile = hasProfile;
             LoadOrder = loadOrder;
             BodyTypeCount = bodyTypeCount;
             BodyTypesSummary = bodyTypesSummary ?? string.Empty;
@@ -37,33 +40,79 @@ namespace UniversalApparelCrossFit
     }
 
     /// <summary>
-    /// Discovers all currently loaded humanlike race ThingDefs that have a matching profile
-    /// in ProfileDatabase, sorted with Core first and then by mod load order and display name.
+    /// Discovers currently loaded humanlike race ThingDefs (both profiled and unprofiled),
+    /// sorted with Core first and then by mod load order and display name.
     /// </summary>
     public static class ActiveRaceCatalog
     {
-        private static List<LoadedRaceEntry> cachedEntries;
+        private static List<LoadedRaceEntry> cachedProfiledEntries;
+        private static List<LoadedRaceEntry> cachedAllEntries;
+        private static Dictionary<string, List<string>> cachedModPkgToRaces;
 
         public static void InvalidateCache()
         {
-            cachedEntries = null;
+            cachedProfiledEntries = null;
+            cachedAllEntries = null;
+            cachedModPkgToRaces = null;
+        }
+
+        public static IReadOnlyList<LoadedRaceEntry> GetAllLoadedHumanlikeRaces()
+        {
+            if (cachedAllEntries != null)
+            {
+                return cachedAllEntries;
+            }
+            BuildCaches();
+            return cachedAllEntries ?? (IReadOnlyList<LoadedRaceEntry>)Array.Empty<LoadedRaceEntry>();
         }
 
         public static IReadOnlyList<LoadedRaceEntry> GetLoadedProfiledRaces()
         {
-            if (cachedEntries != null)
+            if (cachedProfiledEntries != null)
             {
-                return cachedEntries;
+                return cachedProfiledEntries;
             }
+            BuildCaches();
+            return cachedProfiledEntries ?? (IReadOnlyList<LoadedRaceEntry>)Array.Empty<LoadedRaceEntry>();
+        }
 
-            List<ThingDef> allDefs = DefDatabase<ThingDef>.AllDefsListForReading;
-            if (allDefs == null || allDefs.Count == 0 || !ProfileDatabase.Loaded)
+        /// <summary>
+        /// Returns all loaded humanlike race defNames belonging to the given mod packageId
+        /// (used to check per-race apparel restrictions even for HAR mods not in race_profiles.json).
+        /// </summary>
+        public static IReadOnlyList<string> GetLoadedRacesForMod(ModContentPack mod)
+        {
+            if (mod == null || string.IsNullOrEmpty(mod.PackageId))
             {
-                return Array.Empty<LoadedRaceEntry>();
+                return Array.Empty<string>();
+            }
+            if (cachedModPkgToRaces == null)
+            {
+                BuildCaches();
+            }
+            if (cachedModPkgToRaces != null
+                && cachedModPkgToRaces.TryGetValue(mod.PackageId.ToLowerInvariant(), out var list))
+            {
+                return list;
+            }
+            return Array.Empty<string>();
+        }
+
+        private static void BuildCaches()
+        {
+            List<ThingDef> allDefs = DefDatabase<ThingDef>.AllDefsListForReading;
+            if (allDefs == null || allDefs.Count == 0)
+            {
+                cachedAllEntries = new List<LoadedRaceEntry>();
+                cachedProfiledEntries = new List<LoadedRaceEntry>();
+                cachedModPkgToRaces = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+                return;
             }
 
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var list = new List<LoadedRaceEntry>(ProfileDatabase.Races.Count);
+            var allList = new List<LoadedRaceEntry>(64);
+            var profiledList = new List<LoadedRaceEntry>(64);
+            var modMap = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
 
             for (int i = 0; i < allDefs.Count; i++)
             {
@@ -78,30 +127,49 @@ namespace UniversalApparelCrossFit
                     continue;
                 }
 
-                if (!ProfileDatabase.Races.TryGetValue(td.defName, out RaceProfile profile))
-                {
-                    continue;
-                }
+                RaceProfile profile = null;
+                bool hasProfile = ProfileDatabase.Loaded && ProfileDatabase.Races.TryGetValue(td.defName, out profile);
 
                 string displayName = ResolveRaceDisplayName(td, profile);
                 bool isCore = td == ThingDefOf.Human || (td.modContentPack != null && td.modContentPack.IsCoreMod);
                 string sourceMod = ResolveSourceModName(td, profile, isCore);
                 int loadOrder = isCore ? -1 : (td.modContentPack?.loadOrder ?? int.MaxValue);
-                string bodyTypesSummary = profile.AdultBodyTypes.Count > 0
-                    ? string.Join(", ", profile.AdultBodyTypes)
-                    : string.Join(", ", profile.Profiles.Keys);
+                int btCount = profile != null ? profile.Profiles.Count : 0;
+                string bodyTypesSummary = profile != null
+                    ? (profile.AdultBodyTypes.Count > 0
+                        ? string.Join(", ", profile.AdultBodyTypes)
+                        : string.Join(", ", profile.Profiles.Keys))
+                    : "-";
 
-                list.Add(new LoadedRaceEntry(
+                var entry = new LoadedRaceEntry(
                     td.defName,
                     displayName,
                     sourceMod,
                     isCore,
+                    hasProfile,
                     loadOrder,
-                    profile.Profiles.Count,
-                    bodyTypesSummary));
+                    btCount,
+                    bodyTypesSummary);
+
+                allList.Add(entry);
+                if (hasProfile)
+                {
+                    profiledList.Add(entry);
+                }
+
+                string pkgId = td.modContentPack?.PackageId?.ToLowerInvariant();
+                if (!string.IsNullOrEmpty(pkgId))
+                {
+                    if (!modMap.TryGetValue(pkgId, out var rList))
+                    {
+                        rList = new List<string>();
+                        modMap[pkgId] = rList;
+                    }
+                    rList.Add(td.defName);
+                }
             }
 
-            list.Sort((a, b) =>
+            int CompareEntries(LoadedRaceEntry a, LoadedRaceEntry b)
             {
                 int coreCmp = b.IsCore.CompareTo(a.IsCore);
                 if (coreCmp != 0) return coreCmp;
@@ -110,10 +178,14 @@ namespace UniversalApparelCrossFit
                 if (orderCmp != 0) return orderCmp;
 
                 return string.Compare(a.DisplayName, b.DisplayName, StringComparison.CurrentCultureIgnoreCase);
-            });
+            }
 
-            cachedEntries = list;
-            return cachedEntries;
+            allList.Sort(CompareEntries);
+            profiledList.Sort(CompareEntries);
+
+            cachedAllEntries = allList;
+            cachedProfiledEntries = profiledList;
+            cachedModPkgToRaces = modMap;
         }
 
         private static string ResolveRaceDisplayName(ThingDef td, RaceProfile profile)
