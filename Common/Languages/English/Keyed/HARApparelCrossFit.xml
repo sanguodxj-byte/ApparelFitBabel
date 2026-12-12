@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HACF_Category>Universal Apparel Cross-Fit</HACF_Category>
+  <HACF_EnableMeshDeformation>Enable Runtime Mesh Vertex Deformation</HACF_EnableMeshDeformation>
+  <HACF_EnableMeshDeformation_Desc>Master switch for runtime apparel mesh deformation. When disabled, all pawns render with vanilla apparel meshes.</HACF_EnableMeshDeformation_Desc>
+  <HACF_UnlockCrossRaceWearing>Unlock Cross-Race Apparel Wearing (HAR CanWear)</HACF_UnlockCrossRaceWearing>
+  <HACF_UnlockCrossRaceWearing_Desc>Allows enabled profiled races to wear apparel from other races. Races disabled below always fall back to vanilla/HAR wearing restrictions.</HACF_UnlockCrossRaceWearing_Desc>
+  <HACF_DeformStrength>Deformation Strength</HACF_DeformStrength>
+  <HACF_DeformStrength_Desc>Controls how strongly apparel vertices deform from the source silhouette to the target race silhouette.</HACF_DeformStrength_Desc>
+  <HACF_ResetDefaults>Reset Defaults</HACF_ResetDefaults>
+  <HACF_RuntimeStats>Loaded Race Profiles: {0}  ·  Mapped Apparel Defs: {1}  ·  Cached Mesh Pairs: {2}</HACF_RuntimeStats>
+
+  <HACF_RaceListHeader>Loaded &amp; Supported Races ({0} / {1} Enabled)</HACF_RaceListHeader>
+  <HACF_RaceListHint>Click a race to toggle (disabled falls back to vanilla logic)</HACF_RaceListHint>
+  <HACF_SearchPlaceholder>Filter by race name, defName, or source mod...</HACF_SearchPlaceholder>
+  <HACF_EnableAll>Enable All</HACF_EnableAll>
+  <HACF_DisableAll>Disable All</HACF_DisableAll>
+  <HACF_NoLoadedRaces>No loaded humanlike races with cross-fit profiles detected.</HACF_NoLoadedRaces>
+  <HACF_NoMatchingRaces>No races match the current filter.</HACF_NoMatchingRaces>
+
+  <HACF_Status_Active>Enabled</HACF_Status_Active>
+  <HACF_Status_Disabled>Disabled (Vanilla)</HACF_Status_Disabled>
+  <HACF_Status_GlobalOff>Globally Off</HACF_Status_GlobalOff>
+
+  <HACF_RaceRowTip>{0} ({1})\nSource Mod: {2}\nBody Types: {3}\nClick to toggle apparel adaptation for this race. When disabled, wearing rules, texture fallback, and mesh deformation all revert to vanilla/HAR logic.</HACF_RaceRowTip>
+
+  <HACF_OpenTuningWorkbench>Tuning &amp; Community Upload</HACF_OpenTuningWorkbench>
+  <HACF_OpenTuningWorkbench_Desc>Open the live parameter tuning workbench to fine-tune offsets/scales per race, body type, or apparel and upload parameters to GitHub.</HACF_OpenTuningWorkbench_Desc>
+  <HACF_Tune_Title>Universal Apparel Cross-Fit - Tuning &amp; Community Upload</HACF_Tune_Title>
+  <HACF_Tune_PickPawn>Pick Selected Pawn</HACF_Tune_PickPawn>
+  <HACF_Tune_Race>Target Race</HACF_Tune_Race>
+  <HACF_Tune_BodyType>Body Type</HACF_Tune_BodyType>
+  <HACF_Tune_Apparel>Apparel</HACF_Tune_Apparel>
+  <HACF_Tune_AllBodyTypes>(All Body Types / Race Default)</HACF_Tune_AllBodyTypes>
+  <HACF_Tune_AllApparel>(All Apparel / Race Level)</HACF_Tune_AllApparel>
+  <HACF_Tune_TabGlobal>Global</HACF_Tune_TabGlobal>
+  <HACF_Tune_TabSouth>South</HACF_Tune_TabSouth>
+  <HACF_Tune_TabEast>Side (E/W)</HACF_Tune_TabEast>
+  <HACF_Tune_TabNorth>North</HACF_Tune_TabNorth>
+  <HACF_Tune_OffsetX>Offset X</HACF_Tune_OffsetX>
+  <HACF_Tune_OffsetY>Offset Y</HACF_Tune_OffsetY>
+  <HACF_Tune_ScaleX>Scale X</HACF_Tune_ScaleX>
+  <HACF_Tune_ScaleY>Scale Y</HACF_Tune_ScaleY>
+  <HACF_Tune_OverrideStrength>Override Deformation Strength</HACF_Tune_OverrideStrength>
+  <HACF_Tune_Strength>Strength</HACF_Tune_Strength>
+  <HACF_Tune_EnableDirOverride>Enable Independent Override for This Facing</HACF_Tune_EnableDirOverride>
+  <HACF_Tune_SavedListHeader>Modified Rules ({0})</HACF_Tune_SavedListHeader>
+  <HACF_Tune_NoRulesYet>Adjust any slider on the left to apply live and record a custom tuning rule.</HACF_Tune_NoRulesYet>
+  <HACF_Tune_SubmitterLabel>Nickname (Optional)</HACF_Tune_SubmitterLabel>
+  <HACF_Tune_NoteLabel>Tuning Note (Optional)</HACF_Tune_NoteLabel>
+  <HACF_Tune_OpenIssue>View</HACF_Tune_OpenIssue>
+  <HACF_Tune_EndpointHint>Upload endpoint not configured yet (submit_config.json). Local copy &amp; export JSON are ready to use.</HACF_Tune_EndpointHint>
+  <HACF_Tune_ResetCurrent>Reset Current</HACF_Tune_ResetCurrent>
+  <HACF_Tune_ResetDone>Restored current target to default.</HACF_Tune_ResetDone>
+  <HACF_Tune_CopyJson>Copy JSON</HACF_Tune_CopyJson>
+  <HACF_Tune_ExportFile>Export JSON</HACF_Tune_ExportFile>
+  <HACF_Tune_UploadCommunity>Upload to Community</HACF_Tune_UploadCommunity>
+  <HACF_Tune_Uploading>Uploading...</HACF_Tune_Uploading>
+  <HACF_Tune_NothingToExport>No modified tuning parameters yet.</HACF_Tune_NothingToExport>
+  <HACF_Tune_CopiedJson>Copied {0} tuning rule(s) as JSON to clipboard.</HACF_Tune_CopiedJson>
+  <HACF_Tune_ExportedFile>Exported JSON to: {0}</HACF_Tune_ExportedFile>
+  <HACF_Tune_UploadSuccessIssue>Uploaded successfully! GitHub Issue #{0}</HACF_Tune_UploadSuccessIssue>
+  <HACF_Tune_UploadSuccess>Uploaded successfully! Thank you for contributing.</HACF_Tune_UploadSuccess>
+  <HACF_Tune_UploadNotConfigured>Upload endpoint not configured yet. JSON has been copied to clipboard.</HACF_Tune_UploadNotConfigured>
+  <HACF_Tune_UploadFailed>Upload failed: {0}</HACF_Tune_UploadFailed>
+  <HACF_Tune_NoPawnSelected>No humanlike colonist is currently selected.</HACF_Tune_NoPawnSelected>
+  <HACF_Tune_RaceNotProfiled>Selected pawn's race ({0}) has no cross-fit profile.</HACF_Tune_RaceNotProfiled>
+  <HACF_Tune_PickedPawn>Picked {0} ({1} / {2})</HACF_Tune_PickedPawn>
+</LanguageData>

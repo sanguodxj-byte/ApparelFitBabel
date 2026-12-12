@@ -1,0 +1,76 @@
+name: Merge Approved Community Tuning
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  merge-tuning:
+    if: github.event.label.name == 'approved' && contains(github.event.issue.labels.*.name, 'community-tuning')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deep-merge tuning JSON into Common/CrossFitProfiles/tuning_overrides.json
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          python3 - << 'EOF'
+          import json, os, re, pathlib
+
+          body = os.environ["ISSUE_BODY"]
+          m = re.search(r"```json\s*(\{.*?\})\s*```", body, re.S)
+          if not m:
+              raise SystemExit("No ```json``` block found in issue body.")
+          patch = json.loads(m.group(1))
+
+          target = pathlib.Path("Common/CrossFitProfiles/tuning_overrides.json")
+          base = json.loads(target.read_text(encoding="utf-8"))
+
+          def deep_merge(dst, src):
+              for k, v in src.items():
+                  if isinstance(v, dict) and isinstance(dst.get(k), dict):
+                      deep_merge(dst[k], v)
+                  else:
+                      dst[k] = v
+
+          if "races" in patch:
+              base.setdefault("races", {})
+              deep_merge(base["races"], patch["races"])
+          if "apparel" in patch:
+              base.setdefault("apparel", {})
+              deep_merge(base["apparel"], patch["apparel"])
+
+          target.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"Merged issue #{os.environ['ISSUE_NUMBER']} into {target}")
+          EOF
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Common/CrossFitProfiles/tuning_overrides.json
+          git diff --cached --quiet || git commit -m "chore(tuning): merge community tuning from #${{ github.event.issue.number }}"
+          git push
+
+      - name: Comment and close issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: "已自动合并到 `Common/CrossFitProfiles/tuning_overrides.json`，将在下次工坊更新时同步发布。感谢贡献！"
+            });
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: "closed"
+            });

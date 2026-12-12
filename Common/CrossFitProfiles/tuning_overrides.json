@@ -1,0 +1,1747 @@
+{
+  "schemaVersion": 3,
+  "hierarchy": "apparel[def].byTargetRace[dstRace].bodyTypes[dstBt] > apparel[def].byTargetRace[dstRace].default > apparel[def].default > races[dstRace].bodyTypes[dstBt] > races[dstRace].default",
+  "races": {
+    "Human": {
+      "bodyTypes": {
+        "Female": {
+          "scaleX": 1.03,
+          "east": {
+            "scaleX": 1.04
+          }
+        },
+        "Thin": {
+          "scaleX": 1.04,
+          "east": {
+            "scaleX": 1.05
+          }
+        },
+        "Male": {
+          "scaleX": 1.04,
+          "east": {
+            "scaleX": 1.06
+          }
+        },
+        "Hulk": {
+          "scaleX": 1.04,
+          "east": {
+            "scaleX": 1.06
+          }
+        },
+        "Fat": {
+          "scaleX": 1.05,
+          "east": {
+            "scaleX": 1.08
+          }
+        }
+      }
+    },
+    "SnowRabbit": {
+      "bodyTypes": {
+        "Female": {
+          "scaleX": 1.03,
+          "east": {
+            "scaleX": 1.15,
+            "offsetX": 0.018,
+            "offsetY": -0.018
+          }
+        }
+      }
+    }
+  },
+  "apparel": {
+    "Axolotl_FlameVermilionBirdArmour": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.82,
+              "scaleY": 1.06,
+              "offsetX": -0.01,
+              "east": {
+                "scaleX": 0.9
+              }
+            }
+          }
+        }
+      }
+    },
+    "Axolotl_LightCloudRobe": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.9,
+              "east": {
+                "scaleX": 0.86,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Axolotl_LuckyBellyPocket": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.1,
+              "offsetX": 0.01,
+              "east": {
+                "scaleX": 1.14,
+                "scaleY": 0.94,
+                "offsetX": -0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Apparel_ArmorCataphractPrestige": {
+      "byTargetRace": {
+        "Axolotl": {
+          "bodyTypes": {
+            "Thin": {
+              "scaleX": 0.9,
+              "offsetY": -0.025
+            }
+          }
+        }
+      }
+    },
+    "Apparel_Sash": {
+      "byTargetRace": {
+        "Axolotl": {
+          "bodyTypes": {
+            "Thin": {
+              "scaleX": 1.1,
+              "offsetX": -0.025
+            }
+          }
+        }
+      }
+    },
+    "LQY_Apparel_AllureDress": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.14,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Ling_Apparel_Outfit": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.1,
+              "east": {
+                "scaleX": 1.14,
+                "offsetX": 0.02
+              }
+            }
+          }
+        }
+      }
+    },
+    "Apparel_NivarianFrostPrayer": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.86,
+              "scaleY": 0.94,
+              "offsetY": -0.025,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Apparel_NivarianSheerLightRobe": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.32,
+              "scaleY": 0.94,
+              "offsetX": 0.015,
+              "offsetY": -0.025,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Apparel_NivarianSilverThreadCoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.14,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Apparel_NivarianSnowKingSuit": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.82,
+              "scaleY": 1.12,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 0.82,
+                "scaleY": 1.12,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Apparel_NivarianUltraHeavyArmor": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.82,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Nivarian_WeddingDress": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.14,
+              "east": {
+                "scaleX": 1.36,
+                "offsetY": -0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Kiiro_ChestPlate": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.14,
+              "east": {
+                "scaleX": 1.18,
+                "scaleY": 1.06,
+                "offsetX": -0.01,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Kiiro_LeisureCoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.1,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Kiiro_SimpleLeatherArmor": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.14,
+                "offsetX": -0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_BlackLace_A": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.14,
+              "east": {
+                "scaleX": 1.36,
+                "offsetX": -0.03,
+                "offsetY": -0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_BlackLace_B": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.18,
+              "east": {
+                "scaleX": 1.32,
+                "scaleY": 0.94,
+                "offsetX": -0.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_BlackLace_D": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.18,
+              "east": {
+                "scaleX": 1.32,
+                "scaleY": 0.94,
+                "offsetX": -0.02,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_CoolMianFu": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.14,
+              "east": {
+                "scaleX": 1.06,
+                "offsetX": -0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_CoolTaxCollector": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.22,
+              "east": {
+                "scaleX": 1.28,
+                "offsetX": -0.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_EroNunHabit": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.28,
+              "east": {
+                "scaleX": 1.04,
+                "scaleY": 0.94,
+                "offsetX": -0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_FormalDress": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.14,
+              "east": {
+                "scaleX": 1.1
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_FusangRobe": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.14,
+              "east": {
+                "scaleX": 1.1,
+                "offsetX": -0.03
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_OhoCelestialRobe": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.82,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 0.82,
+                "scaleY": 0.94,
+                "offsetX": 0.04,
+                "offsetY": -0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_PoliceUniform": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.22,
+              "east": {
+                "scaleX": 1.36,
+                "scaleY": 1.12,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_Qipao": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.1,
+              "east": {
+                "scaleX": 1.14,
+                "offsetX": -0.02
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_QipaoGoldThreaded": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.14,
+              "east": {
+                "scaleX": 1.14,
+                "offsetX": -0.03
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_QipaoNaichuang": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.1,
+              "east": {
+                "scaleX": 1.1,
+                "offsetX": -0.05,
+                "offsetY": -0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_WhiteLace": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.18,
+              "east": {
+                "scaleX": 1.32,
+                "offsetX": -0.04,
+                "offsetY": -0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Raven_Apparel_WhiteLace_Tights": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.18,
+              "east": {
+                "scaleX": 1.22,
+                "scaleY": 0.94,
+                "offsetX": -0.01
+              }
+            }
+          }
+        }
+      }
+    },
+    "Wolfein_Dustcoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.14,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Wolfein_LightweightCombatjacket": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.1,
+                "offsetX": 0.05,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Wolfein_Slave": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.1,
+                "offsetX": -0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Wolfein_Wintercoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.06,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Epona_Apparel_ArmorPowerBase": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.86,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Epona_Apparel_BreastPlate": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.06,
+              "east": {
+                "scaleX": 1.02,
+                "offsetX": -0.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Epona_Apparel_ClanBelt": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.28,
+              "scaleY": 1.06,
+              "offsetX": -0.025,
+              "offsetY": -0.025,
+              "east": {
+                "scaleX": 1.04,
+                "offsetX": -0.05,
+                "offsetY": -0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Epona_Apparel_DragoonPlate": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.06,
+                "offsetX": -0.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Epona_Apparel_FurCoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 0.9,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Epona_Apparel_Qingqipao": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.32,
+              "offsetX": -0.015,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Epona_Apparel_WhislashCoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.9,
+              "offsetX": 0.015,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 1.02,
+                "offsetX": 0.03
+              }
+            }
+          }
+        }
+      }
+    },
+    "Mugirl_Combatant_Clothes": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.32,
+                "offsetX": 0.01,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Mugirl_HighCutSweater": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.22,
+              "east": {
+                "scaleX": 1.32,
+                "scaleY": 1.06,
+                "offsetX": -0.03,
+                "offsetY": -0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Mugirl_MilitaryUniform": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.06,
+                "offsetX": 0.05,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Mugirl_PoliceShirt": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.18,
+                "scaleY": 1.12,
+                "offsetX": 0.05,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Mugirl_WeddingDress": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.1,
+              "east": {
+                "scaleX": 1.18,
+                "offsetX": -0.05,
+                "offsetY": -0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tailin_Attendant_Power_Armor": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.04,
+                "scaleY": 0.94,
+                "offsetX": 0.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tailin_Duster_Coats": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.82,
+              "offsetX": -0.01,
+              "east": {
+                "scaleX": 1.28,
+                "offsetX": 0.05,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tailin_Jacket": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.86,
+              "east": {
+                "scaleX": 1.18,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tailin_Knight_Power_Armor": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.82,
+              "scaleY": 1.12,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 0.82,
+                "offsetX": 0.01,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tailin_Sentry_Armour": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.04,
+                "offsetX": -0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tailin_Trench_Raider_Armour": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.06,
+                "scaleY": 0.94,
+                "offsetX": -0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Miho_Apparel_BulgasalArmorTan": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.82,
+              "scaleY": 0.94,
+              "offsetX": -0.01,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 0.82,
+                "scaleY": 0.94,
+                "offsetX": -0.01,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Miho_Apparel_Middle_PoweredWorker": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.1,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Miho_Apparel_MyeongilArmorTan": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.82,
+              "scaleY": 0.94,
+              "offsetX": -0.01,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 0.82,
+                "scaleY": 0.94,
+                "offsetX": -0.01
+              }
+            }
+          }
+        }
+      }
+    },
+    "Miho_Apparel_OnSkin_Maid": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.18,
+              "east": {
+                "scaleX": 1.28,
+                "scaleY": 1.06,
+                "offsetX": 0.01
+              }
+            }
+          }
+        }
+      }
+    },
+    "Miho_Apparel_OnSkin_OrnatedNomadic": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.1,
+              "east": {
+                "scaleX": 1.28,
+                "offsetX": -0.03,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Miho_Apparel_SapsalArmorTan": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.86,
+              "scaleY": 1.12,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 0.82,
+                "scaleY": 0.94,
+                "offsetX": 0.01,
+                "offsetY": -0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Miho_Apparel_Shell_PMC": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.28,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Miho_Apparel_Shell_Padding": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.9,
+              "east": {
+                "scaleX": 1.28,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Miho_Apparel_Shell_Winter": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.04,
+                "offsetX": 0.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "HAR_OT_Apparel_T_a": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.22,
+              "east": {
+                "scaleX": 1.14,
+                "scaleY": 0.94,
+                "offsetX": 0.02,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "HAR_OT_Apparel_T_e": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.32,
+              "east": {
+                "scaleX": 1.26,
+                "scaleY": 0.94,
+                "offsetX": 0.01,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "HAR_SK_AO_a": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.1,
+              "east": {
+                "scaleX": 1.36,
+                "scaleY": 0.94,
+                "offsetX": -0.01,
+                "offsetY": -0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "HAR_SK_AS_a": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.1,
+                "offsetX": 0.05,
+                "offsetY": -0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "HAR_SK_AS_b": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.02,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "HAR_SK_AS_c": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.06,
+                "offsetX": 0.05,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "HAR_SK_A_a": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.82,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 0.82,
+                "scaleY": 1.12,
+                "offsetX": 0.02,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "HAR_SK_A_b": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.82,
+              "scaleY": 1.12,
+              "offsetX": 0.005,
+              "east": {
+                "scaleX": 0.94,
+                "offsetX": 0.01
+              }
+            }
+          }
+        }
+      }
+    },
+    "MR_Decipherslifecoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "scaleY": 1.06,
+              "east": {
+                "scaleX": 1.06,
+                "offsetX": 0.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "MR_GadaboutCoa": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.06,
+                "scaleY": 1.06,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "MR_HuntingCoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.04,
+                "offsetX": 0.05,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "MR_sanitarycoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.04,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "MR_successorcoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.04,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "MR_wintercoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.04,
+                "offsetX": 0.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Milian_CitadelArmor": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.9,
+              "scaleY": 0.94,
+              "offsetY": -0.025,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Milian_StalkerArmor": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 0.86,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Milian_StrikerArmor": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 0.82,
+                "offsetX": 0.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Milira_Dustcoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.22,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "DR_PsychicDress": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.06,
+              "east": {
+                "scaleX": 1.04,
+                "offsetX": -0.03
+              }
+            }
+          }
+        }
+      }
+    },
+    "Kurin_Shell_Duster": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 0.98,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "RB_Starjacket": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.04,
+                "offsetX": 0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "RB_Summerouter": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.04,
+                "offsetX": 0.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "RK_Apparel_SpaceArmor": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.86,
+              "scaleY": 0.94,
+              "east": {
+                "scaleX": 0.86
+              }
+            }
+          }
+        }
+      }
+    },
+    "RK_RoyalRobe": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.86,
+              "scaleY": 1.06,
+              "offsetX": 0.005,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 0.94,
+                "offsetX": 0.01
+              }
+            }
+          }
+        }
+      }
+    },
+    "RK_SantaRobe": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.86,
+              "east": {
+                "scaleX": 0.98,
+                "offsetX": 0.01
+              }
+            }
+          }
+        }
+      }
+    },
+    "RK_WhiteCoat": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.86,
+              "offsetX": 0.005,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "RK_WinterRobe": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.86,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Cinder_Apparel_Exotic": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.1,
+              "east": {
+                "scaleX": 1.22,
+                "offsetX": -0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Cinder_Apparel_WorkwearJacket": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.04,
+                "scaleY": 1.12,
+                "offsetX": 0.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Koelime_Apparel_Cheongsam": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.9,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Koelime_Apparel_WesternStyleDress": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.9,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "Korossa_Juggernaut": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "east": {
+                "scaleX": 1.04,
+                "scaleY": 0.94,
+                "offsetX": -0.05
+              }
+            }
+          }
+        }
+      }
+    },
+    "Korossa_casual_shirtsG": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.1,
+              "east": {
+                "scaleX": 1.32,
+                "scaleY": 0.94
+              }
+            }
+          }
+        }
+      }
+    },
+    "Korossa_casual_shirtsH": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.14,
+              "east": {
+                "scaleX": 1.28,
+                "scaleY": 1.06,
+                "offsetX": -0.02
+              }
+            }
+          }
+        }
+      }
+    },
+    "Korossa_mechanitor_bodysuit": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.14,
+              "east": {
+                "scaleX": 1.28,
+                "offsetX": -0.01,
+                "offsetY": -0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "SR_CangYaoWanSha": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.14,
+              "east": {
+                "scaleX": 1.22,
+                "scaleY": 1.06
+              }
+            }
+          }
+        }
+      }
+    },
+    "SR_ChuYin": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.9,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "SR_JKReRabbitLadyM": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.32,
+              "scaleY": 0.94,
+              "east": {
+                "scaleX": 1.36,
+                "scaleY": 0.94,
+                "offsetX": -0.05,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "SR_Nightingale_Cloth": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.1,
+              "east": {
+                "scaleX": 1.32,
+                "scaleY": 1.12,
+                "offsetX": -0.01
+              }
+            }
+          }
+        }
+      }
+    },
+    "SR_StarMansionUniform": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 0.86,
+              "east": {
+                "scaleX": 1.04
+              }
+            }
+          }
+        }
+      }
+    },
+    "SR_SweetRabbitFragrantRiceDumplings": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.18,
+              "east": {
+                "scaleX": 1.36,
+                "offsetX": -0.01,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "SR_YueDongNuanYangU": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.28,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 1.28,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Apparel_MUO_01LeoCH": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.36,
+              "scaleY": 0.94,
+              "offsetX": 0.01,
+              "offsetY": -0.025,
+              "east": {
+                "scaleX": 1.26,
+                "offsetX": -0.02,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Apparel_MUO_01LeoH": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.36,
+              "scaleY": 0.94,
+              "offsetX": 0.01,
+              "offsetY": -0.025,
+              "east": {
+                "scaleX": 1.26,
+                "offsetX": -0.02,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    },
+    "Apparel_SKF_VR": {
+      "byTargetRace": {
+        "Human": {
+          "bodyTypes": {
+            "Female": {
+              "scaleX": 1.03,
+              "offsetY": 0.025,
+              "east": {
+                "scaleX": 0.9,
+                "scaleY": 0.94,
+                "offsetX": -0.04,
+                "offsetY": 0.025
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

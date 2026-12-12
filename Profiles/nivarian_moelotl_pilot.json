@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "prefixRoot": "HACF",
+  "races": {
+    "Nivarian": {
+      "defName": "NivarianRace_Pawn",
+      "packageId": "keeptpa.NivarianRace",
+      "modRoot": "D:/Steam/steamapps/workshop/content/294100/3624805128",
+      "prefix": "HACF/Nivarian",
+      "adultBodyTypes": ["Thin", "Female", "Hulk"],
+      "defaultSourceBody": "Thin",
+      "bodyTemplate": "Content/Textures/Nivarian/Race/Bodies/F/NivarianBodies_{body}_{direction}.png",
+      "preview": {
+        "headTemplate": "Content/Textures/Nivarian/Race/Heads/F/NivarianHeads_Unisex_{direction}.png",
+        "hairTemplate": "Content/Textures/Nivarian/Race/Hairs/ShortA/ShortA_{direction}.png",
+        "headScale": 1.0,
+        "headOffset": [0.0, 0.34],
+        "headOffsetEast": [0.0, -0.01]
+      },
+      "landmarks": [0.0, 0.14, 0.30, 0.50, 0.72, 0.88, 1.0]
+    },
+    "MoeLotl": {
+      "defName": "Axolotl",
+      "packageId": "HenTaiLoliTeam.Axolotl",
+      "modRoot": "D:/Steam/steamapps/workshop/content/294100/3292351432",
+      "prefix": "HACF/Axolotl",
+      "adultBodyTypes": ["Thin"],
+      "defaultSourceBody": "Thin",
+      "bodyTemplate": "Textures/Axolotl_bodies/bodies/Naked_{body}_{direction}.png",
+      "preview": {
+        "headTemplate": "Textures/Axolotl_bodies/heads/Axolotl_HeadType_1_{direction}.png",
+        "hairTemplate": null,
+        "headScale": 0.93,
+        "headOffset": [0.0, 0.315],
+        "headOffsetEast": [0.0, 0.0]
+      },
+      "landmarks": [0.0, 0.14, 0.30, 0.50, 0.72, 0.88, 1.0]
+    }
+  },
+  "pilotTransfers": [
+    {
+      "id": "Niv_Sundress_to_Moe",
+      "sourceRace": "Nivarian",
+      "targetRace": "MoeLotl",
+      "defName": "Apparel_NivarianSundress",
+      "wornGraphicPath": "Nivarian/Icon/Apparel/Sundress/sundress",
+      "sourceTextureRoot": "Content/Textures",
+      "sourceBody": "Thin",
+      "targetBodies": ["Thin"],
+      "ease128": 0.4
+    },
+    {
+      "id": "Niv_SailorUniform_to_Moe",
+      "sourceRace": "Nivarian",
+      "targetRace": "MoeLotl",
+      "defName": "Apparel_NivarianSailorUniform",
+      "wornGraphicPath": "Nivarian/Icon/Apparel/SailorUniform/sailor_uniform",
+      "sourceTextureRoot": "Content/ApparelConvenience/Textures",
+      "sourceBody": "Thin",
+      "targetBodies": ["Thin"],
+      "ease128": 0.4
+    },
+    {
+      "id": "Niv_StardustRobe_to_Moe",
+      "sourceRace": "Nivarian",
+      "targetRace": "MoeLotl",
+      "defName": "Apparel_NivarianStardustRobe",
+      "wornGraphicPath": "Nivarian/Icon/Apparel/StardustRobe/stardust_robe",
+      "sourceTextureRoot": "Content/Textures",
+      "sourceBody": "Thin",
+      "targetBodies": ["Thin"],
+      "ease128": 0.4
+    },
+    {
+      "id": "Moe_SilkCheongsam_to_Niv",
+      "sourceRace": "MoeLotl",
+      "targetRace": "Nivarian",
+      "defName": "Axolotl_SilkCheongsam",
+      "wornGraphicPath": "Axolotl_Apparel/SilkCheongsam/SilkCheongsam",
+      "sourceTextureRoot": "Textures",
+      "sourceBody": "Thin",
+      "targetBodies": ["Thin", "Female", "Hulk"],
+      "ease128": 0.4
+    },
+    {
+      "id": "Moe_CasualWear_to_Niv",
+      "sourceRace": "MoeLotl",
+      "targetRace": "Nivarian",
+      "defName": "Axolotl_CasualWear",
+      "wornGraphicPath": "Axolotl_Apparel/CasualWear/CasualWear",
+      "sourceTextureRoot": "Textures",
+      "sourceBody": "Thin",
+      "targetBodies": ["Thin", "Female", "Hulk"],
+      "ease128": 0.4
+    },
+    {
+      "id": "Moe_BaihuaRobe_to_Niv",
+      "sourceRace": "MoeLotl",
+      "targetRace": "Nivarian",
+      "defName": "Axolotl_BaihuaRobe",
+      "wornGraphicPath": "Axolotl_Apparel/BaihuaRobe/BaihuaRobe",
+      "sourceTextureRoot": "Textures",
+      "sourceBody": "Thin",
+      "targetBodies": ["Thin", "Female", "Hulk"],
+      "ease128": 0.4
+    }
+  ]
+}

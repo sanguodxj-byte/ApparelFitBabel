@@ -1,0 +1,17 @@
+# Build artifacts
+Source/**/bin/
+Source/**/obj/
+*.pdb
+*.user
+*.suo
+*.deps.json
+
+# Large local QA preview renders & temporary outputs
+QA/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+*.log
