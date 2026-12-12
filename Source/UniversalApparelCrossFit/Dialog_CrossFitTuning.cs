@@ -6,7 +6,7 @@ using UnityEngine;
 using Verse;
 using Verse.Sound;
 
-namespace HARApparelCrossFit
+namespace UniversalApparelCrossFit
 {
     /// <summary>
     /// Interactive live parameter tuning &amp; community submission workbench.

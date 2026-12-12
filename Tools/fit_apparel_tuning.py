@@ -1,4 +1,4 @@
-"""Offline static target-scoped apparel parameter optimizer for HARApparelCrossFit (Schema v3).
+"""Offline static target-scoped apparel parameter optimizer for UniversalApparelCrossFit (Schema v3).
 
 STRICT SCOPING POLICY:
 - NEVER writes unscoped `apparel[def].default` overrides (which corrupt native wearers and untested race pairs).
@@ -82,9 +82,9 @@ def optimize_one(
     best_sc, best_m = base_sc, base_m
     best_p = (b_sx, b_sy, b_ox, b_oy)
 
-    sx_grid = (0.86, 0.94, 1.0, 1.06, 1.14, 1.22, 1.32)
+    sx_grid = (0.86, 0.94, 1.0, 1.08, 1.16, 1.26, 1.38, 1.48)
     sy_grid = (0.94, 1.0, 1.06, 1.12)
-    ox_grid = (-0.04, -0.02, 0.0, 0.02, 0.04) if is_east else (-0.015, 0.0, 0.015)
+    ox_grid = (-0.10, -0.07, -0.04, -0.02, 0.0, 0.02, 0.04, 0.07, 0.10) if is_east else (-0.02, 0.0, 0.02)
     oy_grid = (-0.025, 0.0, 0.025)
 
     for sx in sx_grid:
@@ -102,9 +102,9 @@ def optimize_one(
 
     bsx, bsy, box, boy = best_p
     for dsx in (-0.04, 0.0, 0.04):
-        for dox in (-0.01, 0.0, 0.01):
-            nsx = max(0.82, min(1.40, round(bsx + dsx, 3)))
-            nox = max(-0.05, min(0.05, round(box + dox, 3)))
+        for dox in (-0.015, 0.0, 0.015):
+            nsx = max(0.82, min(1.52, round(bsx + dsx, 3)))
+            nox = max(-0.115, min(0.115, round(box + dox, 3)))
             sc, m = eval_dir(garment_im, b144, src_sil, dst_sil, nsx, bsy, nox, boy, is_east, nb144)
             if sc < best_sc:
                 best_sc, best_m, best_p = sc, m, (nsx, bsy, nox, boy)

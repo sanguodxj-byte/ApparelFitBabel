@@ -6,7 +6,7 @@ using UnityEngine;
 using Verse;
 using Verse.Sound;
 
-namespace HARApparelCrossFit
+namespace UniversalApparelCrossFit
 {
     public sealed class CrossFitSettings : ModSettings
     {
@@ -208,7 +208,7 @@ namespace HARApparelCrossFit
             ProfileDatabase.Load(content.RootDir);
             ProfileDatabase.ApplyUserTunings(Settings.CustomTunings);
             CrossFitSubmitClient.LoadConfig(content.RootDir);
-            var harmony = new Harmony("sanguo.harapparelcrossfit");
+            var harmony = new Harmony("sanguo.universalapparelcrossfit");
             HarmonyPatches.ApplyAll(harmony);
         }
 

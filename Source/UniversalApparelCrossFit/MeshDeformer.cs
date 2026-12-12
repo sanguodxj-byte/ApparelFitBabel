@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Verse;
 
-namespace HARApparelCrossFit
+namespace UniversalApparelCrossFit
 {
     public readonly struct MeshCacheKey : IEquatable<MeshCacheKey>
     {

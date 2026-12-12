@@ -5,7 +5,7 @@ using System.Text.Json;
 using RimWorld;
 using Verse;
 
-namespace HARApparelCrossFit
+namespace UniversalApparelCrossFit
 {
     public sealed class DirSilhouette
     {
@@ -163,7 +163,7 @@ namespace HARApparelCrossFit
             LoadedPath = jsonPath;
             if (!File.Exists(jsonPath))
             {
-                Log.Warning($"[HARApparelCrossFit] Profile DB not found at {jsonPath}");
+                Log.Warning($"[UniversalApparelCrossFit] Profile DB not found at {jsonPath}");
                 return;
             }
 
@@ -244,11 +244,11 @@ namespace HARApparelCrossFit
 
                 LoadTuningOverrides(Path.Combine(modRootDir, "Common", "CrossFitProfiles", "tuning_overrides.json"));
                 Loaded = true;
-                Log.Message($"[HARApparelCrossFit] Loaded static zero-texture DB: {Races.Count} races, {ApparelOwner.Count} apparel mappings ({SkipDeformApparel.Count} non-torso skip), {RaceTunings.Count} race nodes, {ApparelTunings.Count} apparel nodes.");
+                Log.Message($"[UniversalApparelCrossFit] Loaded static zero-texture DB: {Races.Count} races, {ApparelOwner.Count} apparel mappings ({SkipDeformApparel.Count} non-torso skip), {RaceTunings.Count} race nodes, {ApparelTunings.Count} apparel nodes.");
             }
             catch (Exception ex)
             {
-                Log.Error($"[HARApparelCrossFit] Failed to load profile DB: {ex}");
+                Log.Error($"[UniversalApparelCrossFit] Failed to load profile DB: {ex}");
             }
         }
 
@@ -276,7 +276,7 @@ namespace HARApparelCrossFit
             }
             catch (Exception ex)
             {
-                Log.Warning($"[HARApparelCrossFit] Failed to parse tuning_overrides.json: {ex.Message}");
+                Log.Warning($"[UniversalApparelCrossFit] Failed to parse tuning_overrides.json: {ex.Message}");
             }
         }
 

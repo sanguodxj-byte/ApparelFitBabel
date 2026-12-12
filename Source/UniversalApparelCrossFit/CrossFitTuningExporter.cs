@@ -6,7 +6,7 @@ using System.Text.Json;
 using UnityEngine;
 using Verse;
 
-namespace HARApparelCrossFit
+namespace UniversalApparelCrossFit
 {
     /// <summary>
     /// Serializes user-authored tuning overrides into minimal schema-v3 JSON compatible with
@@ -51,7 +51,7 @@ namespace HARApparelCrossFit
 
         public static string SaveExportToDisk(IReadOnlyList<UserTuningEntry> entries)
         {
-            string dir = Path.Combine(GenFilePaths.ConfigFolderPath, "HARApparelCrossFit", "ExportedTunings");
+            string dir = Path.Combine(GenFilePaths.ConfigFolderPath, "UniversalApparelCrossFit", "ExportedTunings");
             Directory.CreateDirectory(dir);
             string fileName = $"tuning_override_{DateTime.Now:yyyyMMdd_HHmmss}.json";
             string fullPath = Path.Combine(dir, fileName);

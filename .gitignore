@@ -10,6 +10,7 @@ Source/**/obj/
 QA/
 
 # OS & editor files
+node_modules/
 __pycache__/
 *.pyc
 .DS_Store
@@ -17,3 +18,4 @@ Thumbs.db
 .vs/
 .vscode/
 *.log
+Tools/CommunityUploadWorker/package*.json

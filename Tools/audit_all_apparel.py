@@ -1,4 +1,4 @@
-"""Full per-garment visual audit contact sheet generator for HARApparelCrossFit (Schema v3).
+"""Full per-garment visual audit contact sheet generator for UniversalApparelCrossFit (Schema v3).
 
 Generates numbered 24-cell (4x6) contact sheets covering EVERY torso-deformable apparel Def
 (including Vanilla Core + all DLCs and all local HAR mods, excluding non-torso skipDeform items) under:

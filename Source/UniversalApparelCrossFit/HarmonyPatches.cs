@@ -6,7 +6,7 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 
-namespace HARApparelCrossFit
+namespace UniversalApparelCrossFit
 {
     public static class HarmonyPatches
     {
@@ -62,7 +62,7 @@ namespace HARApparelCrossFit
                 Type rrsType = AccessTools.TypeByName("AlienRace.RaceRestrictionSettings");
                 if (rrsType == null)
                 {
-                    Log.Message("[HARApparelCrossFit] AlienRace.RaceRestrictionSettings not found (HAR not active); skipping CanWear patch.");
+                    Log.Message("[UniversalApparelCrossFit] AlienRace.RaceRestrictionSettings not found (HAR not active); skipping CanWear patch.");
                     return;
                 }
 
@@ -71,12 +71,12 @@ namespace HARApparelCrossFit
                 {
                     var postfix = new HarmonyMethod(typeof(HarmonyPatches), nameof(CanWear_Postfix));
                     harmony.Patch(canWear, postfix: postfix);
-                    Log.Message("[HARApparelCrossFit] Patched AlienRace.RaceRestrictionSettings.CanWear for cross-race apparel.");
+                    Log.Message("[UniversalApparelCrossFit] Patched AlienRace.RaceRestrictionSettings.CanWear for cross-race apparel.");
                 }
             }
             catch (Exception ex)
             {
-                Log.Warning($"[HARApparelCrossFit] Could not patch HAR CanWear: {ex.Message}");
+                Log.Warning($"[UniversalApparelCrossFit] Could not patch HAR CanWear: {ex.Message}");
             }
         }
 

@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using Verse;
 
-namespace HARApparelCrossFit
+namespace UniversalApparelCrossFit
 {
     public sealed class UserDirTuning : IExposable
     {

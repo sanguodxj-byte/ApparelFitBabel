@@ -1,4 +1,4 @@
-"""Full 42-race visual + quantitative pre-audit for HARApparelCrossFit.
+"""Full 42-race visual + quantitative pre-audit for UniversalApparelCrossFit.
 
 Simulates the EXACT 16x24 vertex-deformed mesh from MeshDeformer.cs on real
 race body PNGs and real apparel PNGs, saves QA contact sheets ONLY under

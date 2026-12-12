@@ -1,5 +1,5 @@
 /**
- * Cloudflare Worker relay for HARApparelCrossFit community tuning submissions.
+ * Cloudflare Worker relay for UniversalApparelCrossFit community tuning submissions.
  *
  * Security & Hygiene:
  * - GitHub PAT lives ONLY in Cloudflare Worker Secrets (`wrangler secret put GITHUB_TOKEN`).
@@ -8,7 +8,7 @@
  *
  * Required Worker Environment Variables:
  * - GITHUB_OWNER  (e.g. "your-github-username")
- * - GITHUB_REPO   (e.g. "HARApparelCrossFit")
+ * - GITHUB_REPO   (e.g. "UniversalApparelCrossFit")
  * Required Worker Secret:
  * - GITHUB_TOKEN  (Fine-grained PAT with Issues: Read & Write on that single repo only)
  */
@@ -26,7 +26,7 @@ export default {
     }
 
     if (url.pathname === "/health" && request.method === "GET") {
-      return jsonResp({ ok: true, service: "har-crossfit-submit" }, 200);
+      return jsonResp({ ok: true, service: "universal-apparel-crossfit-submit" }, 200);
     }
 
     if (url.pathname !== "/submit" || request.method !== "POST") {
@@ -92,7 +92,7 @@ export default {
       headers: {
         "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
         "Accept": "application/vnd.github+json",
-        "User-Agent": "HARApparelCrossFit-Worker/1.0",
+        "User-Agent": "UniversalApparelCrossFit-Worker/1.0",
         "X-GitHub-Api-Version": "2022-11-28",
         "Content-Type": "application/json"
       },

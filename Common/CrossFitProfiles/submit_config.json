@@ -1,4 +1,4 @@
 {
-  "workerEndpoint": "https://har-crossfit-submit.YOUR-SUBDOMAIN.workers.dev/submit",
+  "workerEndpoint": "https://universal-apparel-crossfit-submit.YOUR-SUBDOMAIN.workers.dev/submit",
   "note": "Deploy Tools/CommunityUploadWorker/worker.js to Cloudflare Workers and replace workerEndpoint with your live URL."
 }

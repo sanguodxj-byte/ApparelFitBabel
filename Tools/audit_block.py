@@ -1,4 +1,4 @@
-"""Block-by-block visual audit & apparel outlier scanner for HARApparelCrossFit (Schema v3).
+"""Block-by-block visual audit & apparel outlier scanner for UniversalApparelCrossFit (Schema v3).
 
 Usage:
   python Tools/audit_block.py --block 1 [--tag final]
@@ -57,20 +57,24 @@ BLOCKS: dict[int, list[str]] = {
 
 def build_pkg_dir_map() -> dict[str, Path]:
     m: dict[str, Path] = {}
-    for base in (pa.WORKSHOP, pa.LOCAL_MODS):
-        if not base.is_dir():
-            continue
-        for p in sorted(base.iterdir()):
-            if not p.is_dir() or p.is_symlink():
+    for base in (pa.WORKSHOP, pa.LOCAL_MODS, Path(r"D:\rimmod")):
+        try:
+            if not base.is_dir():
                 continue
-            ab = p / "About" / "About.xml"
-            if ab.is_file():
-                try:
+            entries = sorted(base.iterdir())
+        except Exception:
+            continue
+        for p in entries:
+            try:
+                if not p.is_dir() or p.is_symlink():
+                    continue
+                ab = p / "About" / "About.xml"
+                if ab.is_file():
                     pkg = (ET.parse(ab).getroot().findtext("packageId") or "").strip().lower()
-                    if pkg:
+                    if pkg and pkg not in m:
                         m[pkg] = p
-                except Exception:
-                    pass
+            except Exception:
+                pass
     return m
 
 
