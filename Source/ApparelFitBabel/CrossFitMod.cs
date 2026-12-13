@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -19,7 +18,6 @@ namespace ApparelFitBabel
     {
         public bool EnableMeshDeformation = true;
         public bool UnlockCrossRaceWearing = true;
-        public bool AutoExtractNewRaces = true;
         public CrossRaceUnlockScope UnlockScope = CrossRaceUnlockScope.AllLoadedRaces;
         public float DeformStrength = 1.0f;
         public List<string> DisabledRaces = new();
@@ -35,7 +33,6 @@ namespace ApparelFitBabel
             base.ExposeData();
             Scribe_Values.Look(ref EnableMeshDeformation, "EnableMeshDeformation", true);
             Scribe_Values.Look(ref UnlockCrossRaceWearing, "UnlockCrossRaceWearing", true);
-            Scribe_Values.Look(ref AutoExtractNewRaces, "AutoExtractNewRaces", true);
             Scribe_Values.Look(ref UnlockScope, "UnlockScope", CrossRaceUnlockScope.AllLoadedRaces);
             Scribe_Values.Look(ref DeformStrength, "DeformStrength", 1.0f);
             Scribe_Collections.Look(ref DisabledRaces, "DisabledRaces", LookMode.Value);
@@ -43,9 +40,18 @@ namespace ApparelFitBabel
             Scribe_Collections.Look(ref CustomTunings, "CustomTunings", LookMode.Deep);
             Scribe_Values.Look(ref LastSubmitterName, "LastSubmitterName", string.Empty);
 
-            DisabledRaces ??= new List<string>();
-            RestrictedRaces ??= new List<string>();
-            CustomTunings ??= new List<UserTuningEntry>();
+            if (DisabledRaces == null)
+            {
+                DisabledRaces = new List<string>();
+            }
+            if (RestrictedRaces == null)
+            {
+                RestrictedRaces = new List<string>();
+            }
+            if (CustomTunings == null)
+            {
+                CustomTunings = new List<UserTuningEntry>();
+            }
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
@@ -59,7 +65,9 @@ namespace ApparelFitBabel
         private void EnsureRestrictedRaceSet()
         {
             if (restrictedRaceSet == null)
+            {
                 RebuildRestrictedRaceSet();
+            }
         }
 
         public void RebuildRestrictedRaceSet()
@@ -78,32 +86,50 @@ namespace ApparelFitBabel
             {
                 string defName = RestrictedRaces[i];
                 if (!string.IsNullOrWhiteSpace(defName) && restrictedRaceSet.Add(defName))
+                {
                     deduped.Add(defName);
+                }
             }
             RestrictedRaces = deduped;
         }
 
+        /// <summary>
+        /// Returns true if the player has explicitly turned native apparel wearing restrictions
+        /// back ON for this loaded race. Default is false (cross-race wearing unlocked).
+        /// </summary>
         public bool IsRaceRestricted(string raceDefName)
         {
-            if (string.IsNullOrEmpty(raceDefName)) return false;
+            if (string.IsNullOrEmpty(raceDefName))
+            {
+                return false;
+            }
             EnsureRestrictedRaceSet();
             return restrictedRaceSet.Contains(raceDefName);
         }
 
         public bool SetRaceRestricted(string raceDefName, bool restricted)
         {
-            if (string.IsNullOrEmpty(raceDefName)) return false;
+            if (string.IsNullOrEmpty(raceDefName))
+            {
+                return false;
+            }
 
             EnsureRestrictedRaceSet();
             if (restricted)
             {
-                if (!restrictedRaceSet.Add(raceDefName)) return false;
+                if (!restrictedRaceSet.Add(raceDefName))
+                {
+                    return false;
+                }
                 RestrictedRaces.Add(raceDefName);
                 return true;
             }
             else
             {
-                if (!restrictedRaceSet.Remove(raceDefName)) return false;
+                if (!restrictedRaceSet.Remove(raceDefName))
+                {
+                    return false;
+                }
                 RestrictedRaces.RemoveAll(r => string.Equals(r, raceDefName, StringComparison.OrdinalIgnoreCase));
                 return true;
             }
@@ -111,17 +137,28 @@ namespace ApparelFitBabel
 
         public bool SetRacesRestricted(IEnumerable<string> raceDefNames, bool restricted)
         {
-            if (raceDefNames == null) return false;
+            if (raceDefNames == null)
+            {
+                return false;
+            }
+
             bool changed = false;
             foreach (string defName in raceDefNames)
-                if (SetRaceRestricted(defName, restricted)) changed = true;
+            {
+                if (SetRaceRestricted(defName, restricted))
+                {
+                    changed = true;
+                }
+            }
             return changed;
         }
 
         private void EnsureDisabledRaceSet()
         {
             if (disabledRaceSet == null)
+            {
                 RebuildDisabledRaceSet();
+            }
         }
 
         public void RebuildDisabledRaceSet()
@@ -140,32 +177,46 @@ namespace ApparelFitBabel
             {
                 string defName = DisabledRaces[i];
                 if (!string.IsNullOrWhiteSpace(defName) && disabledRaceSet.Add(defName))
+                {
                     deduped.Add(defName);
+                }
             }
             DisabledRaces = deduped;
         }
 
         public bool IsRaceAdaptationEnabled(string raceDefName)
         {
-            if (string.IsNullOrEmpty(raceDefName)) return true;
+            if (string.IsNullOrEmpty(raceDefName))
+            {
+                return true;
+            }
             EnsureDisabledRaceSet();
             return !disabledRaceSet.Contains(raceDefName);
         }
 
         public bool SetRaceAdaptationEnabled(string raceDefName, bool enabled)
         {
-            if (string.IsNullOrEmpty(raceDefName)) return false;
+            if (string.IsNullOrEmpty(raceDefName))
+            {
+                return false;
+            }
 
             EnsureDisabledRaceSet();
             if (enabled)
             {
-                if (!disabledRaceSet.Remove(raceDefName)) return false;
+                if (!disabledRaceSet.Remove(raceDefName))
+                {
+                    return false;
+                }
                 DisabledRaces.RemoveAll(r => string.Equals(r, raceDefName, StringComparison.OrdinalIgnoreCase));
                 return true;
             }
             else
             {
-                if (!disabledRaceSet.Add(raceDefName)) return false;
+                if (!disabledRaceSet.Add(raceDefName))
+                {
+                    return false;
+                }
                 DisabledRaces.Add(raceDefName);
                 return true;
             }
@@ -173,10 +224,19 @@ namespace ApparelFitBabel
 
         public bool SetRacesAdaptationEnabled(IEnumerable<string> raceDefNames, bool enabled)
         {
-            if (raceDefNames == null) return false;
+            if (raceDefNames == null)
+            {
+                return false;
+            }
+
             bool changed = false;
             foreach (string defName in raceDefNames)
-                if (SetRaceAdaptationEnabled(defName, enabled)) changed = true;
+            {
+                if (SetRaceAdaptationEnabled(defName, enabled))
+                {
+                    changed = true;
+                }
+            }
             return changed;
         }
 
@@ -211,7 +271,6 @@ namespace ApparelFitBabel
         {
             EnableMeshDeformation = true;
             UnlockCrossRaceWearing = true;
-            AutoExtractNewRaces = true;
             UnlockScope = CrossRaceUnlockScope.AllLoadedRaces;
             DeformStrength = 1.0f;
             DisabledRaces.Clear();
@@ -231,13 +290,9 @@ namespace ApparelFitBabel
         private Vector2 raceListScrollPos = Vector2.zero;
         private string searchFilter = string.Empty;
         private readonly List<LoadedRaceEntry> filteredBuffer = new();
-        private Task<CloudSyncResult> activeCloudSyncTask;
-        private string cloudSyncStatus = string.Empty;
-        private Color cloudSyncStatusColor = Color.white;
 
         private static readonly Color RowStripeColor = new(1f, 1f, 1f, 0.045f);
         private static readonly Color StatusActiveColor = new(0.62f, 0.90f, 0.68f);
-        private static readonly Color StatusAutoColor = new(0.55f, 0.88f, 0.96f);
         private static readonly Color StatusDisabledColor = new(0.92f, 0.50f, 0.48f);
         private static readonly Color ExternalModColor = new(0.62f, 0.86f, 0.96f);
         private static readonly Color CoreModColor = new(0.75f, 0.78f, 0.82f);
@@ -251,7 +306,6 @@ namespace ApparelFitBabel
             ProfileDatabase.Load(content.RootDir);
             ProfileDatabase.ApplyUserTunings(Settings.CustomTunings);
             CrossFitSubmitClient.LoadConfig(content.RootDir);
-            CommunityDbSyncClient.LoadConfig(content.RootDir);
             var harmony = new Harmony("sanguo.apparelfitbabel");
             HarmonyPatches.ApplyAll(harmony);
         }
@@ -261,31 +315,8 @@ namespace ApparelFitBabel
             return TranslateSafe("HACF_Category", "服装适配:巴别塔");
         }
 
-        private void PollCloudSyncTask()
-        {
-            if (activeCloudSyncTask == null || !activeCloudSyncTask.IsCompleted) return;
-            CloudSyncResult res = activeCloudSyncTask.Result;
-            activeCloudSyncTask = null;
-
-            if (res.Success)
-            {
-                SoundDefOf.Checkbox_TurnedOn.PlayOneShotOnCamera();
-                RuntimeAutoCatalog.ReloadAllDatabasesAndAutoExtract(forceRescanTextures: false);
-                cloudSyncStatus = TranslateSafe("HACF_CloudSyncSuccess", "Synced Babel Cloud DB ({0} races · {1} garments)", res.RaceCount, res.RuleCount);
-                cloudSyncStatusColor = StatusActiveColor;
-            }
-            else
-            {
-                SoundDefOf.ClickReject.PlayOneShotOnCamera();
-                cloudSyncStatus = TranslateSafe("HACF_CloudSyncFailed", "Sync failed: {0}", res.Message);
-                cloudSyncStatusColor = StatusDisabledColor;
-            }
-        }
-
         public override void DoSettingsWindowContents(Rect inRect)
         {
-            PollCloudSyncTask();
-
             float y = inRect.y;
             float width = inRect.width;
             Color prevColor = GUI.color;
@@ -294,15 +325,12 @@ namespace ApparelFitBabel
             bool prevWordWrap = Text.WordWrap;
 
             bool prevEnableDeform = Settings.EnableMeshDeformation;
-            bool prevAutoExtract = Settings.AutoExtractNewRaces;
             float prevStrength = Settings.DeformStrength;
             bool needRefresh = false;
 
-            // Row 1: Master enable toggle (left) + Sync Babel Cloud DB + Reset Defaults (right)
-            const float resetBtnW = 118f;
-            const float syncBtnW = 148f;
-            const float topGap = 6f;
-            Rect enableRect = new(inRect.x, y, width - resetBtnW - syncBtnW - topGap * 2f - 8f, 28f);
+            // Row 1: Master enable toggle (left) + Reset Defaults button (right)
+            const float resetBtnW = 138f;
+            Rect enableRect = new(inRect.x, y, width - resetBtnW - 14f, 28f);
             Widgets.CheckboxLabeled(
                 enableRect,
                 TranslateSafe("HACF_EnableMeshDeformation", "Enable Runtime Mesh Vertex Deformation"),
@@ -311,38 +339,21 @@ namespace ApparelFitBabel
                 enableRect,
                 TranslateSafe("HACF_EnableMeshDeformation_Desc", "Master switch for runtime apparel mesh deformation. When disabled, all pawns use vanilla apparel meshes."));
 
-            bool isSyncing = activeCloudSyncTask != null && !activeCloudSyncTask.IsCompleted;
-            Rect syncRect = new(inRect.xMax - resetBtnW - topGap - syncBtnW, y, syncBtnW, 28f);
-            string syncLabel = isSyncing
-                ? TranslateSafe("HACF_CloudSyncing", "Syncing...")
-                : TranslateSafe("HACF_CloudSyncBtn", "Sync Babel Cloud DB");
-            if (Widgets.ButtonText(syncRect, syncLabel, active: !isSyncing))
-            {
-                SoundDefOf.Click.PlayOneShotOnCamera();
-                cloudSyncStatus = TranslateSafe("HACF_CloudSyncing", "Syncing...");
-                cloudSyncStatusColor = ExternalModColor;
-                activeCloudSyncTask = CommunityDbSyncClient.DownloadLatestAsync();
-            }
-            TooltipHandler.TipRegion(
-                syncRect,
-                TranslateSafe("HACF_CloudSyncBtn_Desc", "Pull the latest verified community race profiles, garment rules, and tunings from GitHub and hot-reload without restarting."));
-
             Rect resetRect = new(inRect.xMax - resetBtnW, y, resetBtnW, 28f);
             if (Widgets.ButtonText(resetRect, TranslateSafe("HACF_ResetDefaults", "Reset Defaults")))
             {
                 SoundDefOf.Click.PlayOneShotOnCamera();
                 Settings.ResetDefaults();
                 searchFilter = string.Empty;
-                RuntimeAutoCatalog.ReloadAllDatabasesAndAutoExtract(forceRescanTextures: false);
                 needRefresh = true;
             }
             y += 32f;
 
-            // Row 2: Unlock cross-race wearing (left) + Scope dropdown (middle) + Tuning & Community Co-Build Workbench (right, available to all players!)
-            const float tuneBtnW = 188f;
-            const float scopeBtnW = 146f;
-            const float row2Gap = 6f;
-            Rect unlockRect = new(inRect.x, y, Mathf.Max(180f, width - tuneBtnW - scopeBtnW - row2Gap * 2f - 6f), 26f);
+            // Row 2: Unlock cross-race wearing (left) + Scope dropdown (middle) + Tuning Workbench button (right)
+            float tuneBtnW = Prefs.DevMode ? 195f : 0f;
+            const float scopeBtnW = 152f;
+            const float row2Gap = 8f;
+            Rect unlockRect = new(inRect.x, y, Mathf.Max(180f, width - tuneBtnW - scopeBtnW - row2Gap * 2f), 26f);
             Widgets.CheckboxLabeled(
                 unlockRect,
                 TranslateSafe("HACF_UnlockCrossRaceWearing", "Unlock Cross-Race Apparel Restrictions"),
@@ -353,7 +364,9 @@ namespace ApparelFitBabel
 
             Rect scopeBtnRect = new(inRect.xMax - tuneBtnW - scopeBtnW - row2Gap, y - 1f, scopeBtnW, 28f);
             if (!Settings.UnlockCrossRaceWearing)
+            {
                 GUI.color = MutedTextColor;
+            }
             string scopeLabel = Settings.UnlockScope == CrossRaceUnlockScope.AllLoadedRaces
                 ? TranslateSafe("HACF_UnlockScope_All", "All Races Apparel")
                 : TranslateSafe("HACF_UnlockScope_Adapted", "Adapted Races Only");
@@ -361,8 +374,24 @@ namespace ApparelFitBabel
             {
                 var options = new List<FloatMenuOption>
                 {
-                    new(TranslateSafe("HACF_UnlockScope_All", "All Races Apparel"), () => Settings.UnlockScope = CrossRaceUnlockScope.AllLoadedRaces),
-                    new(TranslateSafe("HACF_UnlockScope_Adapted", "Adapted Races Only"), () => Settings.UnlockScope = CrossRaceUnlockScope.AdaptedRacesOnly)
+                    new(
+                        TranslateSafe("HACF_UnlockScope_All", "All Races Apparel"),
+                        () =>
+                        {
+                            if (Settings.UnlockScope != CrossRaceUnlockScope.AllLoadedRaces)
+                            {
+                                Settings.UnlockScope = CrossRaceUnlockScope.AllLoadedRaces;
+                            }
+                        }),
+                    new(
+                        TranslateSafe("HACF_UnlockScope_Adapted", "Adapted Races Only"),
+                        () =>
+                        {
+                            if (Settings.UnlockScope != CrossRaceUnlockScope.AdaptedRacesOnly)
+                            {
+                                Settings.UnlockScope = CrossRaceUnlockScope.AdaptedRacesOnly;
+                            }
+                        })
                 };
                 Find.WindowStack.Add(new FloatMenu(options));
             }
@@ -371,64 +400,51 @@ namespace ApparelFitBabel
                 scopeBtnRect,
                 TranslateSafe("HACF_UnlockScope_Desc", "All Races covers loaded humanlike races. Adapted Races Only requires enabled profiles.\nBoth leave third-party apparel on humans unchanged."));
 
-            Rect tuneBtnRect = new(inRect.xMax - tuneBtnW, y - 1f, tuneBtnW, 28f);
-            if (Widgets.ButtonText(tuneBtnRect, TranslateSafe("HACF_OpenTuningWorkbench", "Tuning & Community Upload")))
-            {
-                SoundDefOf.Click.PlayOneShotOnCamera();
-                Find.WindowStack.Add(new Dialog_CrossFitTuning(Settings));
-            }
-            TooltipHandler.TipRegion(
-                tuneBtnRect,
-                TranslateSafe("HACF_OpenTuningWorkbench_Desc", "Open the live tuning & Babel community upload workbench to fine-tune apparel or share newly auto-extracted race/apparel profiles."));
-            y += 30f;
-
-            // Row 3: Auto-extract unprofiled races & third-party apparel packs toggle + Rescan button
-            const float rescanBtnW = 118f;
-            Rect autoRect = new(inRect.x, y, width - rescanBtnW - 12f, 26f);
-            Widgets.CheckboxLabeled(
-                autoRect,
-                TranslateSafe("HACF_AutoExtractNewRaces", "Auto-Extract Unprofiled Races & Auto-Pair Addon Apparel Packs"),
-                ref Settings.AutoExtractNewRaces);
-            TooltipHandler.TipRegion(
-                autoRect,
-                TranslateSafe("HACF_AutoExtractNewRaces_Desc", "Automatically extracts 3-direction body silhouettes for unprofiled HAR races at startup and binds third-party apparel packages (1 package -> 1 source race) locally."));
-
-            Rect rescanRect = new(inRect.xMax - rescanBtnW, y - 1f, rescanBtnW, 26f);
-            if (Widgets.ButtonText(rescanRect, TranslateSafe("HACF_RescanAutoBtn", "Rescan Profiles")))
-            {
-                SoundDefOf.Click.PlayOneShotOnCamera();
-                RuntimeAutoCatalog.ReloadAllDatabasesAndAutoExtract(forceRescanTextures: true);
-                cloudSyncStatus = TranslateSafe("HACF_RescanDone", "Auto-paired {0} new race(s) · {1} pkg bindings", RuntimeAutoCatalog.AutoExtractedRaceCount, ProfileDatabase.AutoPkgToRaceKeys.Count);
-                cloudSyncStatusColor = StatusAutoColor;
-            }
-            y += 30f;
-
             if (Prefs.DevMode)
             {
-                Rect sliderRect = new(inRect.x, y, width, 28f);
-                if (!Settings.EnableMeshDeformation) GUI.color = MutedTextColor;
+                Rect tuneBtnRect = new(inRect.xMax - tuneBtnW, y - 1f, tuneBtnW, 28f);
+                if (Widgets.ButtonText(tuneBtnRect, TranslateSafe("HACF_OpenTuningWorkbench", "Tuning & Community Upload")))
+                {
+                    SoundDefOf.Click.PlayOneShotOnCamera();
+                    Find.WindowStack.Add(new Dialog_CrossFitTuning(Settings));
+                }
+                TooltipHandler.TipRegion(
+                    tuneBtnRect,
+                    TranslateSafe("HACF_OpenTuningWorkbench_Desc", "Open the live parameter tuning workbench to fine-tune offsets/scales per race or apparel and upload parameters to GitHub."));
+                y += 30f;
+
+                // Row 3: Global deformation strength slider (0% ~ 100%)
+                Rect sliderRect = new(inRect.x, y, width, 30f);
+                if (!Settings.EnableMeshDeformation)
+                {
+                    GUI.color = MutedTextColor;
+                }
                 string sliderLabel = $"{TranslateSafe("HACF_DeformStrength", "Deformation Strength")}: {Settings.DeformStrength:P0}";
                 float nextStrength = Widgets.HorizontalSlider(
                     sliderRect,
                     Settings.DeformStrength,
-                    0f, 1f,
+                    0f,
+                    1f,
                     middleAlignment: false,
                     label: sliderLabel,
                     leftAlignedLabel: "0%",
                     rightAlignedLabel: "100%",
                     roundTo: 0.05f);
-                if (Settings.EnableMeshDeformation) Settings.DeformStrength = nextStrength;
+                if (Settings.EnableMeshDeformation)
+                {
+                    Settings.DeformStrength = nextStrength;
+                }
                 GUI.color = prevColor;
-                y += 32f;
-            }
+                TooltipHandler.TipRegion(
+                    sliderRect,
+                    TranslateSafe("HACF_DeformStrength_Desc", "Controls how strongly apparel vertices deform from source silhouette to target race silhouette."));
+                y += 36f;
 
-            if (Settings.AutoExtractNewRaces != prevAutoExtract)
-            {
-                RuntimeAutoCatalog.ReloadAllDatabasesAndAutoExtract(forceRescanTextures: false);
             }
+            else y += 30f;
 
-            // Row 4: Compact runtime stats strip (+ cloud sync status feedback on right)
-            Rect statsRect = new(inRect.x, y, width * 0.62f, 20f);
+            // Row 4: Compact runtime stats strip
+            Rect statsRect = new(inRect.x, y, width, 20f);
             Text.Font = GameFont.Tiny;
             GUI.color = MutedTextColor;
             Text.Anchor = TextAnchor.MiddleLeft;
@@ -436,39 +452,35 @@ namespace ApparelFitBabel
                 statsRect,
                 TranslateSafe(
                     "HACF_RuntimeStats",
-                    "Race Profiles: {0} ({3} Auto)  ·  Package Bindings: {1}  ·  Cached Meshes: {2}",
+                    "Loaded Race Profiles: {0}  ·  Mapped Apparel Defs: {1}  ·  Cached Mesh Pairs: {2}",
                     ProfileDatabase.Races.Count,
-                    ProfileDatabase.PkgToRace.Count,
-                    MeshDeformer.CachedPairCount,
-                    RuntimeAutoCatalog.AutoExtractedRaceCount));
-
-            if (!string.IsNullOrEmpty(cloudSyncStatus))
-            {
-                Rect syncMsgRect = new(inRect.x + width * 0.62f, y, width * 0.38f, 20f);
-                GUI.color = cloudSyncStatusColor;
-                Text.Anchor = TextAnchor.MiddleRight;
-                Widgets.Label(syncMsgRect, cloudSyncStatus.Truncate(syncMsgRect.width));
-            }
+                    ProfileDatabase.ApparelOwner.Count,
+                    MeshDeformer.CachedPairCount));
             GUI.color = prevColor;
             Text.Font = prevFont;
             Text.Anchor = TextAnchor.UpperLeft;
-            y += 22f;
+            y += 24f;
 
+            // Section divider
             GUI.color = DividerColor;
             Widgets.DrawLineHorizontal(inRect.x, y, width);
             GUI.color = prevColor;
-            y += 8f;
+            y += 10f;
 
-            // Race list section header
+            // Race list section header (shows ALL loaded humanlike races for restriction & adaptation control)
             IReadOnlyList<LoadedRaceEntry> allLoadedRaces = ActiveRaceCatalog.GetAllLoadedHumanlikeRaces();
             int enabledCount = 0;
             int restrictedCount = 0;
             for (int i = 0; i < allLoadedRaces.Count; i++)
             {
                 if (allLoadedRaces[i].HasProfile && Settings.IsRaceAdaptationEnabled(allLoadedRaces[i].DefName))
+                {
                     enabledCount++;
+                }
                 if (Settings.IsRaceRestricted(allLoadedRaces[i].DefName))
+                {
                     restrictedCount++;
+                }
             }
 
             Rect headerLeftRect = new(inRect.x, y, width * 0.58f, 24f);
@@ -495,7 +507,7 @@ namespace ApparelFitBabel
             Text.Anchor = TextAnchor.UpperLeft;
             y += 26f;
 
-            // Toolbar: Search filter + Unlock All / Enable All / Disable All
+            // Toolbar: Search filter (left) + Unlock All / Enable All / Disable All (right)
             const float toolbarH = 26f;
             const float batchBtnW = 86f;
             const float btnGap = 5f;
@@ -531,13 +543,16 @@ namespace ApparelFitBabel
                 }
             }
 
+            // Build filtered list
             filteredBuffer.Clear();
             string query = string.IsNullOrWhiteSpace(searchFilter) ? null : searchFilter.Trim().ToLowerInvariant();
             for (int i = 0; i < allLoadedRaces.Count; i++)
             {
                 LoadedRaceEntry entry = allLoadedRaces[i];
                 if (query == null || entry.SearchKey.Contains(query))
+                {
                     filteredBuffer.Add(entry);
+                }
             }
 
             Rect unlockAllRect = new(inRect.xMax - batchBtnW * 3f - btnGap * 2f, y, batchBtnW, toolbarH);
@@ -552,7 +567,9 @@ namespace ApparelFitBabel
             {
                 SoundDefOf.Checkbox_TurnedOn.PlayOneShotOnCamera();
                 if (Settings.SetRacesAdaptationEnabled(EnumerateDefNames(filteredBuffer), true))
+                {
                     needRefresh = true;
+                }
             }
 
             Rect disableAllRect = new(inRect.xMax - batchBtnW, y, batchBtnW, toolbarH);
@@ -560,12 +577,14 @@ namespace ApparelFitBabel
             {
                 SoundDefOf.Checkbox_TurnedOff.PlayOneShotOnCamera();
                 if (Settings.SetRacesAdaptationEnabled(EnumerateDefNames(filteredBuffer), false))
+                {
                     needRefresh = true;
+                }
             }
             y += toolbarH + 8f;
 
-            // Scrollable list of loaded races
-            float listHeight = Mathf.Max(120f, inRect.yMax - y);
+            // Scrollable bordered list of loaded races
+            float listHeight = Mathf.Max(140f, inRect.yMax - y);
             Rect listOuterRect = new(inRect.x, y, width, listHeight);
             Widgets.DrawMenuSection(listOuterRect);
 
@@ -595,7 +614,6 @@ namespace ApparelFitBabel
                 {
                     Text.WordWrap = false;
                     string statusActiveText = TranslateSafe("HACF_Status_Active", "Adapted");
-                    string statusAutoText = TranslateSafe("HACF_Status_Auto", "Auto-Fit");
                     string statusDisabledText = TranslateSafe("HACF_Status_Disabled", "No Deform");
                     string statusUnprofiledText = TranslateSafe("HACF_Status_Unprofiled", "No Profile");
                     string statusGlobalOffText = TranslateSafe("HACF_Status_GlobalOff", "Off");
@@ -608,7 +626,9 @@ namespace ApparelFitBabel
                         Rect rowRect = new(0f, i * rowHeight, viewRect.width, rowHeight);
 
                         if ((i & 1) == 1)
+                        {
                             Widgets.DrawBoxSolid(rowRect, RowStripeColor);
+                        }
 
                         Widgets.DrawHighlightIfMouseover(rowRect);
 
@@ -618,11 +638,12 @@ namespace ApparelFitBabel
                         const float checkPadLeft = 10f;
                         const float checkSize = 22f;
                         const float restrictBtnW = 92f;
-                        const float statusW = 78f;
+                        const float statusW = 74f;
                         float modW = Mathf.Min(185f, viewRect.width * 0.26f);
                         float nameX = rowRect.x + checkPadLeft + checkSize + 8f;
                         float nameW = Mathf.Max(80f, viewRect.width - nameX - modW - statusW - restrictBtnW - 26f);
 
+                        // Left side: Mesh Adaptation checkbox + Name + Mod + Adaptation Status
                         Rect adaptZoneRect = new(rowRect.x, rowRect.y, rowRect.width - restrictBtnW - 10f, rowHeight);
 
                         Widgets.CheckboxDraw(
@@ -662,17 +683,13 @@ namespace ApparelFitBabel
                             GUI.color = MutedTextColor;
                             Widgets.Label(statusRect, statusGlobalOffText);
                         }
-                        else if (entry.IsAutoExtracted)
-                        {
-                            GUI.color = StatusAutoColor;
-                            Widgets.Label(statusRect, statusAutoText);
-                        }
                         else
                         {
                             GUI.color = StatusActiveColor;
                             Widgets.Label(statusRect, statusActiveText);
                         }
 
+                        // Right side: Per-race wearing restriction toggle button (default: Unlocked)
                         Rect restrictRect = new(rowRect.xMax - restrictBtnW - 6f, rowRect.y + 5f, restrictBtnW, rowHeight - 10f);
                         GUI.color = !Settings.UnlockCrossRaceWearing
                             ? MutedTextColor
@@ -682,7 +699,9 @@ namespace ApparelFitBabel
                         {
                             bool nextRestricted = !raceRestricted;
                             if (Settings.SetRaceRestricted(entry.DefName, nextRestricted))
+                            {
                                 (nextRestricted ? SoundDefOf.Checkbox_TurnedOff : SoundDefOf.Checkbox_TurnedOn).PlayOneShotOnCamera();
+                            }
                         }
                         TooltipHandler.TipRegion(
                             restrictRect,
@@ -695,6 +714,7 @@ namespace ApparelFitBabel
                         Text.Font = GameFont.Small;
                         Text.Anchor = TextAnchor.UpperLeft;
 
+                        // Hover tooltip on adaptation area
                         string tip = TranslateSafe(
                             "HACF_RaceRowTip",
                             "{0} ({1})\nSource Mod: {2}\nBody Types: {3}\nClick row to toggle mesh adaptation; use the right button to re-enable native wearing restrictions.",
@@ -736,7 +756,9 @@ namespace ApparelFitBabel
         private static IEnumerable<string> EnumerateDefNames(List<LoadedRaceEntry> entries)
         {
             for (int i = 0; i < entries.Count; i++)
+            {
                 yield return entries[i].DefName;
+            }
         }
 
         private static string TranslateSafe(string key, string fallback)
@@ -749,9 +771,14 @@ namespace ApparelFitBabel
         private static string TranslateSafe(string key, string fallback, params NamedArgument[] args)
         {
             if (LanguageDatabase.activeLanguage != null && key.CanTranslate())
+            {
                 return key.Translate(args).ToString();
+            }
             var raw = new object[args.Length];
-            for (int i = 0; i < args.Length; i++) raw[i] = args[i].arg;
+            for (int i = 0; i < args.Length; i++)
+            {
+                raw[i] = args[i].arg;
+            }
             return string.Format(fallback, raw);
         }
     }

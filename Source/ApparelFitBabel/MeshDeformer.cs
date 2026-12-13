@@ -174,7 +174,7 @@ namespace ApparelFitBabel
 
             // Share identical templates across garments, isolate item-specific UVs and deltas.
             tuningKey += "|" + garment.Kind;
-            if (regions != null || garment.Cuts != null || garment.PelvisEnd < 1f) tuningKey += "|" + apparelDefName;
+            if (regions != null || garment.Cuts != null) tuningKey += "|" + apparelDefName;
             var key = new MeshCacheKey(srcRace.DefName, srcBt, dstRace.DefName, dstBt, tuningKey, strength, drawW, drawH);
             if (Cache.TryGetValue(key, out var existing))
                 return existing;

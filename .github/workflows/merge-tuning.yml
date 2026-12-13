@@ -15,205 +15,72 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate & deep-merge Schema v3/v4 submission into Common/CrossFitProfiles
+      - name: Deep-merge tuning JSON into Common/CrossFitProfiles/tuning_overrides.json
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
           python3 - << 'EOF'
-          import json, math, os, re, pathlib
-
-          KEY_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,120}$")
-          PKG_RE = re.compile(r"^[a-z0-9_.\-]{2,120}$")
-          VALID_KINDS = {"shirt", "coat", "dress", "armor", "cape"}
-
-          def check_num(val, lo, hi, label):
-              if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val) or val < lo or val > hi:
-                  raise SystemExit(f"Rejected: {label} out of range [{lo}, {hi}].")
-
-          def check_arr(arr, n, lo, hi, label):
-              if not isinstance(arr, list) or len(arr) != n:
-                  raise SystemExit(f"Rejected: {label} must be length-{n} array.")
-              for idx, x in enumerate(arr):
-                  check_num(x, lo, hi, f"{label}[{idx}]")
-
-          def validate_dir_sil(d, label):
-              if not isinstance(d, dict):
-                  raise SystemExit(f"Rejected: missing silhouette {label}.")
-              check_num(d.get("yTop"), 0.0, 0.85, f"{label}.yTop")
-              check_num(d.get("yBot"), 0.15, 1.0, f"{label}.yBot")
-              if d["yBot"] <= d["yTop"] + 0.05:
-                  raise SystemExit(f"Rejected: {label}.yBot <= yTop + 0.05.")
-              check_arr(d.get("cx"), 25, 0.05, 0.95, f"{label}.cx")
-              check_arr(d.get("hw"), 25, 0.005, 0.50, f"{label}.hw")
-              if "yFoot" in d:
-                  check_num(d["yFoot"], d["yBot"] + 0.03, 1.0, f"{label}.yFoot")
-                  check_arr(d.get("legCx"), 9, 0.05, 0.95, f"{label}.legCx")
-                  check_arr(d.get("legHw"), 9, 0.005, 0.50, f"{label}.legHw")
-
-          def validate_tuning_obj(t, label):
-              if not isinstance(t, dict):
-                  raise SystemExit(f"Rejected: {label} must be an object.")
-              bounds = {
-                  "offsetX": (-0.5, 0.5),
-                  "offsetY": (-0.5, 0.5),
-                  "scaleX": (0.4, 2.0),
-                  "scaleY": (0.4, 2.0),
-                  "strength": (0.0, 1.0),
-                  "stiffness": (0.0, 1.0),
-              }
-              for k, (lo, hi) in bounds.items():
-                  if k in t:
-                      check_num(t[k], lo, hi, f"{label}.{k}")
-              for dname in ("south", "east", "north"):
-                  if dname in t:
-                      if not isinstance(t[dname], dict):
-                          raise SystemExit(f"Rejected: {label}.{dname} must be an object.")
-                      for k, (lo, hi) in bounds.items():
-                          if k in t[dname]:
-                              check_num(t[dname][k], lo, hi, f"{label}.{dname}.{k}")
-
-          def merge_leaf_tunings(base_tunings, ov_obj):
-              if "races" in ov_obj:
-                  raise SystemExit("Rejected: race-level tuning overrides are not allowed in community merges.")
-              app_map = ov_obj.get("apparel")
-              if not isinstance(app_map, dict) or not app_map:
-                  raise SystemExit("Rejected: missing apparel object in tuningOverrides.")
-              base_tunings.setdefault("apparel", {})
-              count = 0
-              for app_key, app_node in app_map.items():
-                  if not KEY_RE.match(app_key) or not isinstance(app_node, dict) or "default" in app_node:
-                      raise SystemExit(f"Rejected: invalid or unscoped apparel node ({app_key}).")
-                  btr = app_node.get("byTargetRace")
-                  if not isinstance(btr, dict) or not btr:
-                      raise SystemExit(f"Rejected: missing byTargetRace for {app_key}.")
-                  for race_key, race_node in btr.items():
-                      if not KEY_RE.match(race_key) or not isinstance(race_node, dict) or "default" in race_node:
-                          raise SystemExit(f"Rejected: invalid or all-bodyTypes race node ({app_key}/{race_key}).")
-                      bts = race_node.get("bodyTypes")
-                      if not isinstance(bts, dict) or not bts:
-                          raise SystemExit(f"Rejected: missing concrete bodyTypes for {app_key}/{race_key}.")
-                      dst_bts = (
-                          base_tunings["apparel"]
-                          .setdefault(app_key, {})
-                          .setdefault("byTargetRace", {})
-                          .setdefault(race_key, {})
-                          .setdefault("bodyTypes", {})
-                      )
-                      for bt_key, bt_val in bts.items():
-                          if not KEY_RE.match(bt_key):
-                              raise SystemExit(f"Rejected: invalid bodyType key ({bt_key}).")
-                          validate_tuning_obj(bt_val, f"{app_key}/{race_key}/{bt_key}")
-                          dst_bts[bt_key] = bt_val
-                          count += 1
-              return count
+          import json, os, re, pathlib
 
           body = os.environ["ISSUE_BODY"]
-          m = re.search(r"```json\s*(\{.*\})\s*```", body, re.S)
+          m = re.search(r"```json\s*(\{.*?\})\s*```", body, re.S)
           if not m:
               raise SystemExit("No ```json``` block found in issue body.")
           patch = json.loads(m.group(1))
 
-          profiles_path = pathlib.Path("Common/CrossFitProfiles/race_profiles.json")
-          rules_path = pathlib.Path("Common/CrossFitProfiles/fit_rules.json")
-          tunings_path = pathlib.Path("Common/CrossFitProfiles/tuning_overrides.json")
+          target = pathlib.Path("Common/CrossFitProfiles/tuning_overrides.json")
+          base = json.loads(target.read_text(encoding="utf-8"))
 
-          schema_ver = patch.get("schemaVersion", 3)
-          total_merged = 0
+          def deep_merge(dst, src):
+              for k, v in src.items():
+                  if isinstance(v, dict) and isinstance(dst.get(k), dict):
+                      deep_merge(dst[k], v)
+                  else:
+                      dst[k] = v
 
-          if schema_ver == 4:
-              races_db = json.loads(profiles_path.read_text(encoding="utf-8"))
-              rules_db = json.loads(rules_path.read_text(encoding="utf-8"))
-              profiles_dirty = False
-              rules_dirty = False
+          if "races" in patch:
+              raise SystemExit("Rejected: race-level overrides are not allowed in community merges.")
+          if "apparel" not in patch or not isinstance(patch["apparel"], dict):
+              raise SystemExit("Rejected: missing apparel object.")
 
-              if isinstance(patch.get("races"), dict):
-                  races_db.setdefault("races", {})
-                  for r_key, r_val in patch["races"].items():
-                      if not KEY_RE.match(r_key) or r_key.lower() == "human":
-                          raise SystemExit(f"Rejected: invalid or protected race key {r_key}.")
-                      if not isinstance(r_val, dict) or r_val.get("defName") != r_key:
-                          raise SystemExit(f"Rejected: defName mismatch on {r_key}.")
-                      check_arr(r_val.get("customDrawSize"), 2, 0.25, 4.0, f"{r_key}.customDrawSize")
-                      profs = r_val.get("profiles")
-                      if not isinstance(profs, dict) or not profs:
-                          raise SystemExit(f"Rejected: empty profiles on {r_key}.")
-                      for bt_k, sil in profs.items():
-                          if not KEY_RE.match(bt_k) or not isinstance(sil, dict):
-                              raise SystemExit(f"Rejected: invalid profile {r_key}/{bt_k}.")
-                          for dname in ("south", "east", "north"):
-                              validate_dir_sil(sil.get(dname), f"{r_key}/{bt_k}/{dname}")
-                      races_db["races"][r_key] = r_val
-                      profiles_dirty = True
-                      total_merged += 1
+          base.setdefault("apparel", {})
+          merged_count = 0
+          for app_key, app_node in patch["apparel"].items():
+              if not isinstance(app_node, dict) or "default" in app_node:
+                  raise SystemExit(f"Rejected: unscoped apparel.default is not allowed ({app_key}).")
+              btr = app_node.get("byTargetRace")
+              if not isinstance(btr, dict) or not btr:
+                  raise SystemExit(f"Rejected: missing byTargetRace for {app_key}.")
+              for race_key, race_node in btr.items():
+                  if not isinstance(race_node, dict) or "default" in race_node:
+                      raise SystemExit(f"Rejected: all-bodyTypes default is not allowed ({app_key}/{race_key}).")
+                  bts = race_node.get("bodyTypes")
+                  if not isinstance(bts, dict) or not bts:
+                      raise SystemExit(f"Rejected: missing concrete bodyTypes for {app_key}/{race_key}.")
+                  dst_bts = (
+                      base["apparel"]
+                      .setdefault(app_key, {})
+                      .setdefault("byTargetRace", {})
+                      .setdefault(race_key, {})
+                      .setdefault("bodyTypes", {})
+                  )
+                  for bt_key, bt_val in bts.items():
+                      dst_bts[bt_key] = bt_val
+                      merged_count += 1
+          if merged_count == 0:
+              raise SystemExit("Rejected: no concrete single-bodyType single-apparel leaf rules found.")
 
-              if isinstance(patch.get("pkgToRace"), dict):
-                  races_db.setdefault("pkgToRace", {})
-                  for pkg_k, r_target in patch["pkgToRace"].items():
-                      pkg_norm = pkg_k.lower()
-                      if not PKG_RE.match(pkg_norm) or pkg_norm.startswith("ludeon.") or not isinstance(r_target, str) or not KEY_RE.match(r_target):
-                          raise SystemExit(f"Rejected: invalid pkgToRace {pkg_k} -> {r_target}.")
-                      races_db["pkgToRace"][pkg_norm] = r_target
-                      profiles_dirty = True
-                      total_merged += 1
-
-              if isinstance(patch.get("skipDeform"), list):
-                  existing_skips = set(races_db.setdefault("skipDeform", []))
-                  for sk in patch["skipDeform"]:
-                      if not isinstance(sk, str) or not KEY_RE.match(sk):
-                          raise SystemExit(f"Rejected: invalid skipDeform {sk}.")
-                      if sk not in existing_skips:
-                          races_db["skipDeform"].append(sk)
-                          existing_skips.add(sk)
-                          profiles_dirty = True
-                          total_merged += 1
-
-              if isinstance(patch.get("garments"), dict):
-                  rules_db.setdefault("garments", {})
-                  for g_key, g_val in patch["garments"].items():
-                      if not KEY_RE.match(g_key) or not isinstance(g_val, dict) or g_val.get("kind") not in VALID_KINDS:
-                          raise SystemExit(f"Rejected: invalid garment {g_key}.")
-                      if "cuts" in g_val:
-                          if not isinstance(g_val["cuts"], dict):
-                              raise SystemExit(f"Rejected: invalid cuts on {g_key}.")
-                          for bt_k, c_arr in g_val["cuts"].items():
-                              if not KEY_RE.match(bt_k):
-                                  raise SystemExit(f"Rejected: invalid cuts bodyType {bt_k} on {g_key}.")
-                              check_arr(c_arr, 3, 0.45, 0.999, f"{g_key}.cuts.{bt_k}")
-                      if "pelvisEnd" in g_val:
-                          check_num(g_val["pelvisEnd"], 0.75, 1.05, f"{g_key}.pelvisEnd")
-                      if "hemArc" in g_val:
-                          check_num(g_val["hemArc"], 0.0, 0.05, f"{g_key}.hemArc")
-                      rules_db["garments"][g_key] = g_val
-                      rules_dirty = True
-                      total_merged += 1
-
-              if profiles_dirty:
-                  profiles_path.write_text(json.dumps(races_db, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-              if rules_dirty:
-                  rules_path.write_text(json.dumps(rules_db, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-              if isinstance(patch.get("tuningOverrides"), dict) and patch["tuningOverrides"].get("apparel"):
-                  tunings_db = json.loads(tunings_path.read_text(encoding="utf-8"))
-                  t_count = merge_leaf_tunings(tunings_db, patch["tuningOverrides"])
-                  tunings_path.write_text(json.dumps(tunings_db, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-                  total_merged += t_count
-          else:
-              tunings_db = json.loads(tunings_path.read_text(encoding="utf-8"))
-              total_merged = merge_leaf_tunings(tunings_db, patch)
-              tunings_path.write_text(json.dumps(tunings_db, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-          if total_merged == 0:
-              raise SystemExit("Rejected: no valid discovery bricks or leaf tuning rules found.")
-          print(f"Merged {total_merged} item(s) from issue #{os.environ['ISSUE_NUMBER']}.")
+          target.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"Merged issue #{os.environ['ISSUE_NUMBER']} into {target}")
           EOF
 
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Common/CrossFitProfiles/race_profiles.json Common/CrossFitProfiles/fit_rules.json Common/CrossFitProfiles/tuning_overrides.json
-          git diff --cached --quiet || git commit -m "chore(babel-db): merge community submission from #${{ github.event.issue.number }}"
+          git add Common/CrossFitProfiles/tuning_overrides.json
+          git diff --cached --quiet || git commit -m "chore(tuning): merge community tuning from #${{ github.event.issue.number }}"
           git push
 
       - name: Comment and close issue
@@ -224,7 +91,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: "已自动合并至 `Common/CrossFitProfiles/`！所有玩家现在可在游戏 Mod 设置中点击 **「同步巴别塔云端库 / Sync Babel Cloud DB」** 立即热更新生效，并将在下次工坊版本随包发布。感谢共建！"
+              body: "已自动合并到 `Common/CrossFitProfiles/tuning_overrides.json`，将在下次工坊更新时同步发布。感谢贡献！"
             });
             await github.rest.issues.update({
               owner: context.repo.owner,

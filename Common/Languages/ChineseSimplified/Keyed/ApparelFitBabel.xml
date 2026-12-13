@@ -3,24 +3,15 @@
   <HACF_Category>服装适配:巴别塔</HACF_Category>
   <HACF_EnableMeshDeformation>启用跨种族服装网格适配</HACF_EnableMeshDeformation>
   <HACF_EnableMeshDeformation_Desc>运行时网格顶点形变总开关。关闭后，所有角色将直接使用原版服装网格渲染。</HACF_EnableMeshDeformation_Desc>
-  <HACF_CloudSyncBtn>同步巴别塔云端库</HACF_CloudSyncBtn>
-  <HACF_CloudSyncBtn_Desc>从 GitHub 拉取最新经审核的社区种族轮廓、服装版型规则与微调参数，无需重启即可热重载生效（优先级低于你的本地微调）。</HACF_CloudSyncBtn_Desc>
-  <HACF_CloudSyncing>正在同步...</HACF_CloudSyncing>
-  <HACF_CloudSyncSuccess>已同步云端库（{0} 种族 · {1} 服装规则）</HACF_CloudSyncSuccess>
-  <HACF_CloudSyncFailed>同步失败：{0}</HACF_CloudSyncFailed>
   <HACF_UnlockCrossRaceWearing>解锁跨种族服装相互限制（HAR CanWear）</HACF_UnlockCrossRaceWearing>
   <HACF_UnlockCrossRaceWearing_Desc>解除跨种族穿戴限制。原版人类穿第三方模组服装时，始终沿用原有穿戴规则和图形。</HACF_UnlockCrossRaceWearing_Desc>
   <HACF_UnlockScope_All>全部种族服装</HACF_UnlockScope_All>
   <HACF_UnlockScope_Adapted>已适配种族服装</HACF_UnlockScope_Adapted>
   <HACF_UnlockScope_Desc>全部种族服装适用于已加载的类人种族。已适配种族服装仅适用于已开启适配且具备轮廓的种族。\n两种范围均不接管原版人类穿第三方模组服装的情况。</HACF_UnlockScope_Desc>
-  <HACF_AutoExtractNewRaces>自动提取未知种族体型并按模组包自动配对服装</HACF_AutoExtractNewRaces>
-  <HACF_AutoExtractNewRaces_Desc>启动时自动提取未内置 HAR 种族的三向躯干与下肢数值轮廓，并按「1 模组包 → 1 源种族」规则自动绑定第三方服装包（零贴图导出，原版人类穿第三方服装保持原生直通）。</HACF_AutoExtractNewRaces_Desc>
-  <HACF_RescanAutoBtn>重新扫描</HACF_RescanAutoBtn>
-  <HACF_RescanDone>已自动配对 {0} 个新种族 · {1} 个服装包</HACF_RescanDone>
   <HACF_DeformStrength>形变适配强度</HACF_DeformStrength>
   <HACF_DeformStrength_Desc>控制服装网格顶点从源种族轮廓向目标种族轮廓形变的比例。</HACF_DeformStrength_Desc>
   <HACF_ResetDefaults>恢复默认设置</HACF_ResetDefaults>
-  <HACF_RuntimeStats>种族轮廓：{0}（自动 {3}）  ·  已绑定服装包：{1}  ·  当前缓存网格对：{2}</HACF_RuntimeStats>
+  <HACF_RuntimeStats>已载入种族配置：{0}  ·  已映射服装：{1}  ·  当前缓存网格对：{2}</HACF_RuntimeStats>
 
   <HACF_RaceListHeader>已加载种族（共 {0} · 已适配 {1} · 已开启限制 {2}）</HACF_RaceListHeader>
   <HACF_RaceListHint>默认全解锁，右侧按钮可针对单个种族开启限制</HACF_RaceListHint>
@@ -32,7 +23,6 @@
   <HACF_NoMatchingRaces>没有符合当前筛选条件的种族。</HACF_NoMatchingRaces>
 
   <HACF_Status_Active>已适配</HACF_Status_Active>
-  <HACF_Status_Auto>自动适配</HACF_Status_Auto>
   <HACF_Status_Disabled>未适配</HACF_Status_Disabled>
   <HACF_Status_Unprofiled>无轮廓</HACF_Status_Unprofiled>
   <HACF_Status_GlobalOff>已关闭</HACF_Status_GlobalOff>
@@ -42,9 +32,9 @@
 
   <HACF_RaceRowTip>{0}（{1}）\n来源模组：{2}\n支持体型：{3}\n点击行开关该种族的网格形变适配；点击右侧按钮可单独开启或关闭该种族的服装穿戴限制。</HACF_RaceRowTip>
 
-  <HACF_OpenTuningWorkbench>微调与社区共建</HACF_OpenTuningWorkbench>
-  <HACF_OpenTuningWorkbench_Desc>打开实时参数微调与巴别塔社区共建工作台：可按种族、体型或单件服装微调偏移/缩放，或一键上传自动提取的新种族与服装包轮廓。</HACF_OpenTuningWorkbench_Desc>
-  <HACF_Tune_Title>服装适配:巴别塔 · 微调与社区共建工作台</HACF_Tune_Title>
+  <HACF_OpenTuningWorkbench>微调与社区上传工作台</HACF_OpenTuningWorkbench>
+  <HACF_OpenTuningWorkbench_Desc>打开实时参数微调工作台，按种族、体型或单件服装微调偏移/缩放并支持一键上传至社区仓库。</HACF_OpenTuningWorkbench_Desc>
+  <HACF_Tune_Title>服装适配:巴别塔 · 微调与社区上传工作台</HACF_Tune_Title>
   <HACF_Tune_PickPawn>拾取选中角色</HACF_Tune_PickPawn>
   <HACF_Tune_Race>目标种族</HACF_Tune_Race>
   <HACF_Tune_BodyType>体型</HACF_Tune_BodyType>
@@ -64,10 +54,8 @@
   <HACF_Tune_EnableDirOverride>启用该朝向独立覆盖</HACF_Tune_EnableDirOverride>
   <HACF_Tune_SavedListHeader>已修改的自定义规则（{0}）</HACF_Tune_SavedListHeader>
   <HACF_Tune_NoRulesYet>拖动左侧任意滑块即可实时生效并记录微调规则。</HACF_Tune_NoRulesYet>
-  <HACF_Tune_AutoBricksReadyHint>已检测到 {0} 项自动提取的新种族/服装包数据，可在下方直接一键上传共建，也可拖动左侧滑块微调。</HACF_Tune_AutoBricksReadyHint>
-  <HACF_Tune_IncludeAutoBricks>附带上传自动提取的新种族与服装包轮廓（{0} 项）</HACF_Tune_IncludeAutoBricks>
   <HACF_Tune_SubmitterLabel>署名称呼（可选）</HACF_Tune_SubmitterLabel>
-  <HACF_Tune_NoteLabel>共建说明（可选）</HACF_Tune_NoteLabel>
+  <HACF_Tune_NoteLabel>微调说明（可选）</HACF_Tune_NoteLabel>
   <HACF_Tune_OpenIssue>查看</HACF_Tune_OpenIssue>
   <HACF_Tune_EndpointHint>上传接口尚未配置（submit_config.json），本地复制与导出 JSON 已可直接使用。</HACF_Tune_EndpointHint>
   <HACF_Tune_ResetCurrent>恢复当前默认</HACF_Tune_ResetCurrent>
@@ -76,13 +64,13 @@
   <HACF_Tune_ExportFile>导出 JSON</HACF_Tune_ExportFile>
   <HACF_Tune_UploadCommunity>一键上传至社区</HACF_Tune_UploadCommunity>
   <HACF_Tune_Uploading>正在上传至社区...</HACF_Tune_Uploading>
-  <HACF_Tune_NothingToExport>当前还没有已修改的微调参数或可导出的新轮廓数据。</HACF_Tune_NothingToExport>
-  <HACF_Tune_UploadLeafOnly>请选择具体的「目标种族 + 体型 + 服装」上传微调，或勾选上传自动提取的新种族/服装包轮廓。</HACF_Tune_UploadLeafOnly>
-  <HACF_Tune_CopiedJson>已复制 {0} 项配置 JSON 到剪贴板。</HACF_Tune_CopiedJson>
+  <HACF_Tune_NothingToExport>当前还没有任何已修改的微调参数。</HACF_Tune_NothingToExport>
+  <HACF_Tune_UploadLeafOnly>社区上传仅接受「单种族 + 单体型 + 单件服装」的细粒度规则，请先选择具体的目标种族、体型与服装。</HACF_Tune_UploadLeafOnly>
+  <HACF_Tune_CopiedJson>已复制 {0} 条微调规则 JSON 到剪贴板。</HACF_Tune_CopiedJson>
   <HACF_Tune_ExportedFile>已导出 JSON 至：{0}</HACF_Tune_ExportedFile>
   <HACF_Tune_UploadSuccessIssue>上传成功！已创建 GitHub Issue #{0}</HACF_Tune_UploadSuccessIssue>
-  <HACF_Tune_UploadSuccess>上传成功！感谢你的巴别塔社区共建贡献。</HACF_Tune_UploadSuccess>
-  <HACF_Tune_UploadNotConfigured>上传接口尚未配置，已自动将配置 JSON 复制到剪贴板。</HACF_Tune_UploadNotConfigured>
+  <HACF_Tune_UploadSuccess>上传成功！感谢你的社区参数贡献。</HACF_Tune_UploadSuccess>
+  <HACF_Tune_UploadNotConfigured>上传接口尚未配置，已自动将参数 JSON 复制到剪贴板。</HACF_Tune_UploadNotConfigured>
   <HACF_Tune_UploadFailed>上传失败：{0}</HACF_Tune_UploadFailed>
   <HACF_Tune_NoPawnSelected>当前未选中任何类人殖民者。</HACF_Tune_NoPawnSelected>
   <HACF_Tune_RaceNotProfiled>当前选中角色的种族（{0}）暂无适配轮廓数据。</HACF_Tune_RaceNotProfiled>

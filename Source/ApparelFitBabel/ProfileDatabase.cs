@@ -114,8 +114,6 @@ namespace ApparelFitBabel
         public string ModName { get; set; } = "";
         public float DrawScaleX { get; set; } = 1f;
         public float DrawScaleZ { get; set; } = 1f;
-        public string ArtShapeHash { get; set; } = "";
-        public bool IsAutoExtracted { get; set; }
         public List<string> AdultBodyTypes { get; } = new();
         public Dictionary<string, BodyTypeSilhouette> Profiles { get; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -204,34 +202,16 @@ namespace ApparelFitBabel
         public static readonly Dictionary<string, string> ApparelOwner = new(StringComparer.OrdinalIgnoreCase);
         public static readonly HashSet<string> SkipDeformApparel = new(StringComparer.OrdinalIgnoreCase);
         public static readonly Dictionary<string, string> PkgToRace = new(StringComparer.OrdinalIgnoreCase);
-        public static readonly HashSet<string> AutoPkgToRaceKeys = new(StringComparer.OrdinalIgnoreCase);
-        public static readonly HashSet<string> AutoSkipDeformApparel = new(StringComparer.OrdinalIgnoreCase);
         public static readonly Dictionary<string, RaceTuningNode> RaceTunings = new(StringComparer.OrdinalIgnoreCase);
         public static readonly Dictionary<string, ApparelTuningNode> ApparelTunings = new(StringComparer.OrdinalIgnoreCase);
         public static readonly Dictionary<string, RaceTuningNode> UserRaceTunings = new(StringComparer.OrdinalIgnoreCase);
         public static readonly Dictionary<string, ApparelTuningNode> UserApparelTunings = new(StringComparer.OrdinalIgnoreCase);
         public static bool Loaded { get; private set; }
         public static string LoadedPath { get; private set; } = "";
-        public static string ModRootDir { get; private set; } = "";
-
-        public static string TryGetConfigSubDir(string subFolder)
-        {
-            try
-            {
-                string cfgRoot = GenFilePaths.ConfigFolderPath;
-                if (string.IsNullOrEmpty(cfgRoot)) return null;
-                return Path.Combine(cfgRoot, "ApparelFitBabel", subFolder);
-            }
-            catch
-            {
-                return null;
-            }
-        }
 
         public static void Load(string modRootDir)
         {
             Loaded = false;
-            ModRootDir = modRootDir ?? "";
             try { FitRules.Load(modRootDir); }
             catch (Exception ex)
             {
@@ -241,8 +221,6 @@ namespace ApparelFitBabel
             ApparelOwner.Clear();
             SkipDeformApparel.Clear();
             PkgToRace.Clear();
-            AutoPkgToRaceKeys.Clear();
-            AutoSkipDeformApparel.Clear();
             RaceTunings.Clear();
             ApparelTunings.Clear();
 
@@ -256,22 +234,87 @@ namespace ApparelFitBabel
 
             try
             {
-                MergeRaceProfilesJson(jsonPath, isAutoExtracted: false, overwriteExisting: true);
-                LoadTuningOverrides(Path.Combine(modRootDir, "Common", "CrossFitProfiles", "tuning_overrides.json"));
+                using var doc = JsonDocument.Parse(File.ReadAllText(jsonPath));
+                var root = doc.RootElement;
 
-                // Tier 2 Overlay: Community Cloud Sync Cache (if downloaded by player)
-                string commDir = TryGetConfigSubDir("CommunityCache");
-                if (!string.IsNullOrEmpty(commDir) && Directory.Exists(commDir))
+                if (root.TryGetProperty("pkgToRace", out var pkgEl) && pkgEl.ValueKind == JsonValueKind.Object)
                 {
-                    FitRules.MergeOverlay(Path.Combine(commDir, "fit_rules.json"));
-                    string commProfiles = Path.Combine(commDir, "race_profiles.json");
-                    if (File.Exists(commProfiles))
-                        MergeRaceProfilesJson(commProfiles, isAutoExtracted: false, overwriteExisting: true);
-                    string commTunings = Path.Combine(commDir, "tuning_overrides.json");
-                    if (File.Exists(commTunings))
-                        LoadTuningOverrides(commTunings);
+                    foreach (var p in pkgEl.EnumerateObject())
+                        PkgToRace[p.Name.ToLowerInvariant()] = p.Value.GetString() ?? "";
                 }
 
+                if (root.TryGetProperty("apparelOwner", out var appEl) && appEl.ValueKind == JsonValueKind.Object)
+                {
+                    foreach (var p in appEl.EnumerateObject())
+                        ApparelOwner[p.Name] = p.Value.GetString() ?? "";
+                }
+
+                if (root.TryGetProperty("skipDeform", out var skipEl) && skipEl.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var item in skipEl.EnumerateArray())
+                    {
+                        string s = item.GetString();
+                        if (!string.IsNullOrEmpty(s))
+                            SkipDeformApparel.Add(s);
+                    }
+                }
+
+                if (root.TryGetProperty("races", out var racesEl) && racesEl.ValueKind == JsonValueKind.Object)
+                {
+                    foreach (var rProp in racesEl.EnumerateObject())
+                    {
+                        var rObj = rProp.Value;
+                        var rp = new RaceProfile
+                        {
+                            DefName = rObj.TryGetProperty("defName", out var dn) ? (dn.GetString() ?? rProp.Name) : rProp.Name,
+                            Label = rObj.TryGetProperty("label", out var lb) ? (lb.GetString() ?? rProp.Name) : rProp.Name,
+                            PackageId = rObj.TryGetProperty("packageId", out var pk) ? (pk.GetString() ?? "").ToLowerInvariant() : "",
+                            ModName = rObj.TryGetProperty("modName", out var mn) ? (mn.GetString() ?? "") : ""
+                        };
+
+                        if (rObj.TryGetProperty("customDrawSize", out var ds) && ds.ValueKind == JsonValueKind.Array && ds.GetArrayLength() >= 2)
+                        {
+                            rp.DrawScaleX = ds[0].GetSingle();
+                            rp.DrawScaleZ = ds[1].GetSingle();
+                        }
+
+                        if (rObj.TryGetProperty("adultBodyTypes", out var bts) && bts.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var b in bts.EnumerateArray())
+                            {
+                                string s = b.GetString();
+                                if (!string.IsNullOrEmpty(s)) rp.AdultBodyTypes.Add(s);
+                            }
+                        }
+
+                        if (rObj.TryGetProperty("profiles", out var profs) && profs.ValueKind == JsonValueKind.Object)
+                        {
+                            foreach (var btProp in profs.EnumerateObject())
+                            {
+                                var btsil = new BodyTypeSilhouette
+                                {
+                                    South = ParseDir(btProp.Value, "south"),
+                                    East = ParseDir(btProp.Value, "east"),
+                                    North = ParseDir(btProp.Value, "north"),
+                                };
+                                if (btsil.South != null)
+                                {
+                                    if (btsil.East != null &&
+                                        FitRules.Current.SourceSideDegrees?.TryGetValue(rp.DefName, out float degrees) == true &&
+                                        float.IsFinite(degrees) && Math.Abs(degrees) <= 30f)
+                                        btsil.East.SideArtDegrees = degrees;
+                                    btsil.ComputeWaistAnchor();
+                                    rp.Profiles[btProp.Name] = btsil;
+                                }
+                            }
+                        }
+
+                        if (rp.Profiles.Count > 0)
+                            Races[rp.DefName] = rp;
+                    }
+                }
+
+                LoadTuningOverrides(Path.Combine(modRootDir, "Common", "CrossFitProfiles", "tuning_overrides.json"));
                 Loaded = true;
                 Log.Message($"[ApparelFitBabel] Loaded static zero-texture DB: {Races.Count} races, {ApparelOwner.Count} apparel mappings ({SkipDeformApparel.Count} non-torso skip), {RaceTunings.Count} race nodes, {ApparelTunings.Count} apparel nodes.");
             }
@@ -279,119 +322,6 @@ namespace ApparelFitBabel
             {
                 Log.Error($"[ApparelFitBabel] Failed to load profile DB: {ex}");
             }
-        }
-
-        public static void MergeRaceProfilesJson(string jsonPath, bool isAutoExtracted, bool overwriteExisting)
-        {
-            using var doc = JsonDocument.Parse(File.ReadAllText(jsonPath));
-            var root = doc.RootElement;
-
-            if (root.TryGetProperty("pkgToRace", out var pkgEl) && pkgEl.ValueKind == JsonValueKind.Object)
-            {
-                foreach (var p in pkgEl.EnumerateObject())
-                {
-                    string pkgKey = p.Name.ToLowerInvariant();
-                    string val = p.Value.GetString() ?? "";
-                    if (string.IsNullOrEmpty(val)) continue;
-                    if (overwriteExisting || !PkgToRace.ContainsKey(pkgKey))
-                    {
-                        PkgToRace[pkgKey] = val;
-                        if (isAutoExtracted) AutoPkgToRaceKeys.Add(pkgKey);
-                        else AutoPkgToRaceKeys.Remove(pkgKey);
-                    }
-                }
-            }
-
-            if (root.TryGetProperty("apparelOwner", out var appEl) && appEl.ValueKind == JsonValueKind.Object)
-            {
-                foreach (var p in appEl.EnumerateObject())
-                {
-                    if (overwriteExisting || !ApparelOwner.ContainsKey(p.Name))
-                        ApparelOwner[p.Name] = p.Value.GetString() ?? "";
-                }
-            }
-
-            if (root.TryGetProperty("skipDeform", out var skipEl) && skipEl.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var item in skipEl.EnumerateArray())
-                {
-                    string s = item.GetString();
-                    if (!string.IsNullOrEmpty(s))
-                    {
-                        if (isAutoExtracted && !SkipDeformApparel.Contains(s))
-                            AutoSkipDeformApparel.Add(s);
-                        else if (!isAutoExtracted)
-                            AutoSkipDeformApparel.Remove(s);
-                        SkipDeformApparel.Add(s);
-                    }
-                }
-            }
-
-            if (root.TryGetProperty("races", out var racesEl) && racesEl.ValueKind == JsonValueKind.Object)
-            {
-                foreach (var rProp in racesEl.EnumerateObject())
-                {
-                    var rObj = rProp.Value;
-                    string defName = rObj.TryGetProperty("defName", out var dn) ? (dn.GetString() ?? rProp.Name) : rProp.Name;
-                    if (!overwriteExisting && Races.ContainsKey(defName))
-                        continue;
-
-                    RaceProfile rp = ParseRaceProfileElement(defName, rObj, isAutoExtracted);
-                    if (rp != null && rp.Profiles.Count > 0)
-                        Races[rp.DefName] = rp;
-                }
-            }
-        }
-
-        internal static RaceProfile ParseRaceProfileElement(string fallbackName, JsonElement rObj, bool isAutoExtracted)
-        {
-            var rp = new RaceProfile
-            {
-                DefName = rObj.TryGetProperty("defName", out var dn) ? (dn.GetString() ?? fallbackName) : fallbackName,
-                Label = rObj.TryGetProperty("label", out var lb) ? (lb.GetString() ?? fallbackName) : fallbackName,
-                PackageId = rObj.TryGetProperty("packageId", out var pk) ? (pk.GetString() ?? "").ToLowerInvariant() : "",
-                ModName = rObj.TryGetProperty("modName", out var mn) ? (mn.GetString() ?? "") : "",
-                ArtShapeHash = rObj.TryGetProperty("artShapeHash", out var ah) ? (ah.GetString() ?? "") : "",
-                IsAutoExtracted = isAutoExtracted
-            };
-
-            if (rObj.TryGetProperty("customDrawSize", out var ds) && ds.ValueKind == JsonValueKind.Array && ds.GetArrayLength() >= 2)
-            {
-                rp.DrawScaleX = ds[0].GetSingle();
-                rp.DrawScaleZ = ds[1].GetSingle();
-            }
-
-            if (rObj.TryGetProperty("adultBodyTypes", out var bts) && bts.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var b in bts.EnumerateArray())
-                {
-                    string s = b.GetString();
-                    if (!string.IsNullOrEmpty(s)) rp.AdultBodyTypes.Add(s);
-                }
-            }
-
-            if (rObj.TryGetProperty("profiles", out var profs) && profs.ValueKind == JsonValueKind.Object)
-            {
-                foreach (var btProp in profs.EnumerateObject())
-                {
-                    var btsil = new BodyTypeSilhouette
-                    {
-                        South = ParseDir(btProp.Value, "south"),
-                        East = ParseDir(btProp.Value, "east"),
-                        North = ParseDir(btProp.Value, "north"),
-                    };
-                    if (btsil.South != null)
-                    {
-                        if (btsil.East != null &&
-                            FitRules.Current.SourceSideDegrees?.TryGetValue(rp.DefName, out float degrees) == true &&
-                            float.IsFinite(degrees) && Math.Abs(degrees) <= 30f)
-                            btsil.East.SideArtDegrees = degrees;
-                        btsil.ComputeWaistAnchor();
-                        rp.Profiles[btProp.Name] = btsil;
-                    }
-                }
-            }
-            return rp;
         }
 
         private static void LoadTuningOverrides(string path)
@@ -406,56 +336,19 @@ namespace ApparelFitBabel
                 {
                     foreach (var p in racesEl.EnumerateObject())
                         if (p.Value.ValueKind == JsonValueKind.Object)
-                            MergeRaceTuningNode(RaceTunings, p.Name, p.Value);
+                            RaceTunings[p.Name] = ParseRaceTuningNode(p.Value);
                 }
 
                 if (root.TryGetProperty("apparel", out var appEl) && appEl.ValueKind == JsonValueKind.Object)
                 {
                     foreach (var p in appEl.EnumerateObject())
                         if (p.Value.ValueKind == JsonValueKind.Object)
-                            MergeApparelTuningNode(ApparelTunings, p.Name, p.Value);
+                            ApparelTunings[p.Name] = ParseApparelTuningNode(p.Value);
                 }
             }
             catch (Exception ex)
             {
                 Log.Warning($"[ApparelFitBabel] Failed to parse tuning_overrides.json: {ex.Message}");
-            }
-        }
-
-        private static void MergeRaceTuningNode(Dictionary<string, RaceTuningNode> targetMap, string raceKey, JsonElement el)
-        {
-            var parsed = ParseRaceTuningNode(el);
-            if (!targetMap.TryGetValue(raceKey, out var existing))
-            {
-                targetMap[raceKey] = parsed;
-                return;
-            }
-            if (parsed.Default != null) existing.Default = parsed.Default;
-            foreach (var kv in parsed.BodyTypes)
-                existing.BodyTypes[kv.Key] = kv.Value;
-        }
-
-        private static void MergeApparelTuningNode(Dictionary<string, ApparelTuningNode> targetMap, string appKey, JsonElement el)
-        {
-            var parsed = ParseApparelTuningNode(el);
-            if (!targetMap.TryGetValue(appKey, out var existing))
-            {
-                targetMap[appKey] = parsed;
-                return;
-            }
-            if (parsed.Default != null) existing.Default = parsed.Default;
-            foreach (var rkv in parsed.ByTargetRace)
-            {
-                if (!existing.ByTargetRace.TryGetValue(rkv.Key, out var exRace))
-                {
-                    existing.ByTargetRace[rkv.Key] = rkv.Value;
-                }
-                else
-                {
-                    if (rkv.Value.Default != null) exRace.Default = rkv.Value.Default;
-                    foreach (var bkv in rkv.Value.BodyTypes)
-                        exRace.BodyTypes[bkv.Key] = bkv.Value;
-                }
             }
         }
 
@@ -727,11 +620,7 @@ namespace ApparelFitBabel
             if (ApparelOwner.TryGetValue(apparelDef.defName, out string race) && Races.ContainsKey(race))
                 return race;
 
-            var pack = apparelDef.modContentPack;
-            if (pack != null && (pack.IsCoreMod || pack.IsOfficialMod) && Races.ContainsKey("Human"))
-                return "Human";
-
-            string pkg = pack?.PackageId?.ToLowerInvariant();
+            string pkg = apparelDef.modContentPack?.PackageId?.ToLowerInvariant();
             if (!string.IsNullOrEmpty(pkg) && PkgToRace.TryGetValue(pkg, out string pkgRace) && Races.ContainsKey(pkgRace))
                 return pkgRace;
 

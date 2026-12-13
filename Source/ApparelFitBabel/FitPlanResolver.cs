@@ -31,11 +31,7 @@ internal static class FitPlanResolver
         if (wearer?.def != null && (FitRules.NativeOnlyForWearer(wearer.def.defName, apparel.def)
             || !CrossFitMod.Settings.IsRaceAdaptationEnabled(wearer.def.defName))) return false;
         var owner = ProfileDatabase.ResolveApparelSourceRace(apparel.def);
-        if (owner == null || !ProfileDatabase.Races.TryGetValue(owner, out source))
-            return false;
-
-        RuntimeAutoCatalog.EnsureGarmentAnalyzed(apparel.def, source);
-        return !ProfileDatabase.ShouldSkipApparelDeform(apparel.def);
+        return owner != null && ProfileDatabase.Races.TryGetValue(owner, out source);
     }
 
     internal static bool TryTarget(ThingDef apparel, Pawn pawn, string requested,
