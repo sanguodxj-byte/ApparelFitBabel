@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HACF_Category>通用服装适配</HACF_Category>
+  <HACF_Category>服装适配:巴别塔</HACF_Category>
   <HACF_EnableMeshDeformation>启用跨种族服装网格适配</HACF_EnableMeshDeformation>
   <HACF_EnableMeshDeformation_Desc>运行时网格顶点形变总开关。关闭后，所有角色将直接使用原版服装网格渲染。</HACF_EnableMeshDeformation_Desc>
   <HACF_UnlockCrossRaceWearing>解锁跨种族服装相互限制（HAR CanWear）</HACF_UnlockCrossRaceWearing>
@@ -34,7 +34,7 @@
 
   <HACF_OpenTuningWorkbench>微调与社区上传工作台</HACF_OpenTuningWorkbench>
   <HACF_OpenTuningWorkbench_Desc>打开实时参数微调工作台，按种族、体型或单件服装微调偏移/缩放并支持一键上传至社区仓库。</HACF_OpenTuningWorkbench_Desc>
-  <HACF_Tune_Title>通用服装适配 · 微调与社区上传工作台</HACF_Tune_Title>
+  <HACF_Tune_Title>服装适配:巴别塔 · 微调与社区上传工作台</HACF_Tune_Title>
   <HACF_Tune_PickPawn>拾取选中角色</HACF_Tune_PickPawn>
   <HACF_Tune_Race>目标种族</HACF_Tune_Race>
   <HACF_Tune_BodyType>体型</HACF_Tune_BodyType>

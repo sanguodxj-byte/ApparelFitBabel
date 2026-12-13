@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using Verse;
 
-namespace UniversalApparelCrossFit
+namespace ApparelFitBabel
 {
     public sealed record FitGrid(Vector3[] Vertices, Vector2[] UV, int[] Triangles);
     public static class FitSolver
@@ -37,13 +37,13 @@ namespace UniversalApparelCrossFit
             float srcWaistFrac, float dstWaistFrac,
             Rot4 rot,
             float quadW, float quadH,
-            bool flipX, float defaultStrength, float defaultStiffness, TuningOverride tuning,
+            bool flipX, float defaultStrength, TuningOverride tuning,
             Garment garment, string sourceType, RegionFit local = null)
         {
-            float tuneOffX = 0f, tuneOffY = 0f, tuneScaleX = 1f, tuneScaleY = 1f, strength = defaultStrength, stiffness = defaultStiffness;
+            float tuneOffX = 0f, tuneOffY = 0f, tuneScaleX = 1f, tuneScaleY = 1f, strength = defaultStrength, stiffness = 0f;
             if (tuning != null)
             {
-                tuning.GetForRot(rot, defaultStrength, defaultStiffness, out tuneOffX, out tuneOffY, out tuneScaleX, out tuneScaleY, out strength, out stiffness);
+                tuning.GetForRot(rot, defaultStrength, out tuneOffX, out tuneOffY, out tuneScaleX, out tuneScaleY, out strength, out stiffness);
                 tuneScaleX = Mathf.Clamp(tuneScaleX, 0.5f, 1.8f);
                 tuneScaleY = Mathf.Clamp(tuneScaleY, 0.5f, 1.8f);
             }
@@ -55,6 +55,12 @@ namespace UniversalApparelCrossFit
             bool bothHaveLegs = src.HasLegs && dst.HasLegs;
             bool legToBean = src.HasLegs && !dst.HasLegs;
             bool isSide = rot == Rot4.East || rot == Rot4.West;
+            if (local.UniformScale > 0)
+                return BuildProportional(src, dst, quadW, quadH, flipX,
+                    isSide && src.SideArtDegrees != dst.SideArtDegrees ? src.SideArtDegrees : 0,
+                    strength, local.UniformScale * MathF.Sqrt(tuneScaleX * tuneScaleY),
+                    tuneOffX + Math.Clamp(local.OffsetX, -.2f, .2f),
+                    tuneOffY + Math.Clamp(local.OffsetY, -.2f, .2f));
             int vxCount = GridX + 1;
             int vyCount = GridY + 1;
             int vertCount = vxCount * vyCount;
@@ -421,6 +427,33 @@ namespace UniversalApparelCrossFit
                 }
             }
 
+            var tris = BuildTriangles(flipX);
+
+            // For an attached stocking, follow a curved seam instead of
+            // slicing the print on a horizontal line. Limit the shift to the lower panel.
+            if (legToBean && local.PelvisEnd < 1 && local.HemArc != 0)
+            {
+                src.Sample(maxSrcTorsoFrac, out float mid, out float span);
+                float lift = Math.Clamp(local.HemArc, 0, .04f) * SmoothStep01(strength);
+                for (int i=0; i<vertCount; i++)
+                {
+                    float r = Math.Clamp((uvs[i].x-mid)/Math.Max(.07f,span),-1f,1f);
+                    float delta = r*r*lift*SmoothStep01(1-(uvs[i].y-vMin)/.14f);
+                    uvs[i].y += delta;
+                }
+            }
+            if (strength > 0)
+                ShapeRelaxation.Apply(verts, uvs, tris, vxCount, quadW, quadH, flipX, src,
+                    garment, local, stiffness, strength);
+            if (isSide && strength > 0 && src.SideArtDegrees != 0 &&
+                src.SideArtDegrees != dst.SideArtDegrees)
+                AlignSideSource(dst, verts, quadW, quadH, flipX, src.SideArtDegrees * strength);
+            return new FitGrid(verts, uvs, tris);
+        }
+
+        private static int[] BuildTriangles(bool flipX)
+        {
+            const int vxCount = GridX + 1;
             var tris = new int[GridX * GridY * 6];
             int t = 0;
             for (int iy = 0; iy < GridY; iy++)
@@ -444,24 +477,61 @@ namespace UniversalApparelCrossFit
                     }
                 }
             }
+            return tris;
+        }
 
-            // For an agent-verified attached stocking, follow a curved seam instead of
-            // slicing the print on a horizontal line. Limit the shift to the lower panel.
-            if (legToBean && local.PelvisEnd < 1 && local.HemArc != 0)
+        // Preserve the native illustration, including the skirt or plate below
+        // the torso. In particular, the hip of a legged wearer is not the
+        // bottom of a legless source. Register at the upper torso, then perform
+        // a single world-space translation, rotation and uniform scale.
+        private static FitGrid BuildProportional(DirSilhouette src, DirSilhouette dst,
+            float width, float height, bool flipped, float degrees, float strength,
+            float multiplier, float offX, float offY)
+        {
+            const float pivot = .12f;
+            src.Sample(pivot, out float sourceX, out _);
+            dst.Sample(pivot, out float targetX, out _);
+            float sourceY = src.YTop + pivot * src.Height;
+            float targetY = dst.YTop + pivot * dst.Height;
+            float px = (Mathf.Lerp(sourceX, targetX + offX, strength) - .5f) * width;
+            float pz = (.5f - Mathf.Lerp(sourceY, targetY + offY, strength)) * height;
+            float scale = Mathf.Lerp(1f, Math.Clamp(multiplier, .45f, 1.8f), strength);
+            float radians = degrees * strength * (MathF.PI / 180f);
+            float c = MathF.Cos(radians) * scale, s = MathF.Sin(radians) * scale;
+            var vertices = new Vector3[(GridX + 1) * (GridY + 1)];
+            var uv = new Vector2[vertices.Length];
+            for (int row = 0; row <= GridY; row++)
+            for (int col = 0; col <= GridX; col++)
             {
-                src.Sample(maxSrcTorsoFrac, out float mid, out float span);
-                float lift = Math.Clamp(local.HemArc, 0, .04f) * SmoothStep01(strength);
-                for (int i=0; i<vertCount; i++)
-                {
-                    float r = Math.Clamp((uvs[i].x-mid)/Math.Max(.07f,span),-1f,1f);
-                    float delta = r*r*lift*SmoothStep01(1-(uvs[i].y-vMin)/.14f);
-                    uvs[i].y += delta;
-                }
+                int index = row * (GridX + 1) + col;
+                float u = (float)col / GridX, v = (float)row / GridY;
+                float x = (u - sourceX) * width, z = (v - 1f + sourceY) * height;
+                float worldX = px + c*x - s*z;
+                vertices[index] = new Vector3(flipped ? -worldX : worldX, 0, pz + s*x + c*z);
+                uv[index] = new Vector2(u, v);
             }
-            if (strength > 0)
-                ShapeRelaxation.Apply(verts, uvs, tris, vxCount, quadW, quadH, flipX, src,
-                    garment, local, stiffness, strength);
-            return new FitGrid(verts, uvs, tris);
+            return new FitGrid(vertices, uv, BuildTriangles(flipped));
+        }
+
+        // Apply one rigid correction to the fitted garment, not the wearer or its UVs.
+        // The mid-torso pivot keeps the collar registered while the hem swings
+        // into alignment. West has already been mirrored by the base mesh.
+        private static void AlignSideSource(DirSilhouette dst, Vector3[] vertices,
+            float width, float height, bool flipped, float degrees)
+        {
+            const float pivot = .49f;
+            dst.Sample(pivot, out float center, out _);
+            float sign = flipped ? -1f : 1f;
+            float px = (center - .5f) * width * sign;
+            float pz = (.5f - dst.YTop - pivot * dst.Height) * height;
+            float angle = degrees * sign * (MathF.PI / 180f);
+            float c = MathF.Cos(angle), s = MathF.Sin(angle);
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                float x = vertices[i].x - px, z = vertices[i].z - pz;
+                vertices[i].x = px + c*x - s*z;
+                vertices[i].z = pz + s*x + c*z;
+            }
         }
 
         private static float SmoothStep01(float x)

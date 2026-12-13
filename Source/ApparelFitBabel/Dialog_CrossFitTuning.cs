@@ -6,7 +6,7 @@ using UnityEngine;
 using Verse;
 using Verse.Sound;
 
-namespace UniversalApparelCrossFit
+namespace ApparelFitBabel
 {
     /// <summary>
     /// Interactive live parameter tuning &amp; community submission workbench.
@@ -36,6 +36,7 @@ namespace UniversalApparelCrossFit
 
         private string submitNote = string.Empty;
         private Task<SubmitResult> activeSubmitTask;
+        private string uploadSnapshot;
         private SubmitResult lastSubmitResult;
         private string statusBannerText = string.Empty;
         private Color statusBannerColor = Color.white;
@@ -134,8 +135,6 @@ namespace UniversalApparelCrossFit
         {
             base.PostClose();
             settings.PruneNeutralTunings();
-            ProfileDatabase.ApplyUserTunings(settings.CustomTunings);
-            HarmonyPatches.RefreshActivePawnGraphics();
             CrossFitMod.Instance?.WriteSettings();
         }
 
@@ -231,10 +230,10 @@ namespace UniversalApparelCrossFit
 
                 bool disabled = !dir.HasOverride;
                 if (disabled) GUI.color = MutedTextColor;
-                changed |= DrawFloatSlider(inner.x, ref sy, sw, T("HACF_Tune_OffsetX", "Offset X"), ref dir.OffsetX, -0.25f, 0.25f, 0.002f, "F3", disabled);
-                changed |= DrawFloatSlider(inner.x, ref sy, sw, T("HACF_Tune_OffsetY", "Offset Y"), ref dir.OffsetY, -0.25f, 0.25f, 0.002f, "F3", disabled);
-                changed |= DrawFloatSlider(inner.x, ref sy, sw, T("HACF_Tune_ScaleX", "Scale X"), ref dir.ScaleX, 0.60f, 1.60f, 0.01f, "F2", disabled);
-                changed |= DrawFloatSlider(inner.x, ref sy, sw, T("HACF_Tune_ScaleY", "Scale Y"), ref dir.ScaleY, 0.60f, 1.60f, 0.01f, "F2", disabled);
+                changed |= DrawDirectionSlider(inner.x, ref sy, sw, T("HACF_Tune_OffsetX", "Offset X"), ref dir.OffsetX, ref dir.HasOffsetX, currentDraft.OffsetX, -0.25f, 0.25f, 0.002f, "F3", disabled);
+                changed |= DrawDirectionSlider(inner.x, ref sy, sw, T("HACF_Tune_OffsetY", "Offset Y"), ref dir.OffsetY, ref dir.HasOffsetY, currentDraft.OffsetY, -0.25f, 0.25f, 0.002f, "F3", disabled);
+                changed |= DrawDirectionSlider(inner.x, ref sy, sw, T("HACF_Tune_ScaleX", "Scale X"), ref dir.ScaleX, ref dir.HasScaleX, currentDraft.ScaleX, 0.60f, 1.60f, 0.01f, "F2", disabled);
+                changed |= DrawDirectionSlider(inner.x, ref sy, sw, T("HACF_Tune_ScaleY", "Scale Y"), ref dir.ScaleY, ref dir.HasScaleY, currentDraft.ScaleY, 0.60f, 1.60f, 0.01f, "F2", disabled);
 
                 bool prevHasStr = dir.HasStrength;
                 Widgets.CheckboxLabeled(new Rect(inner.x, sy, sw, 24f), T("HACF_Tune_OverrideStrength", "Override Deformation Strength"), ref dir.HasStrength, disabled: disabled);
@@ -310,10 +309,7 @@ namespace UniversalApparelCrossFit
                         if (Widgets.ButtonText(delRect, "×", drawBackground: false))
                         {
                             SoundDefOf.Click.PlayOneShotOnCamera();
-                            settings.RemoveTuning(entry.GetCompositeKey());
-                            ProfileDatabase.ApplyUserTunings(settings.CustomTunings);
-                            HarmonyPatches.RefreshActivePawnGraphics();
-                            if (isCurrent) LoadDraftForCurrentTarget();
+                            RemoveRule(entry);
                             break;
                         }
 
@@ -403,10 +399,7 @@ namespace UniversalApparelCrossFit
             if (Widgets.ButtonText(new Rect(bar.x, bar.y, btnW, bar.height), T("HACF_Tune_ResetCurrent", "Reset Current")))
             {
                 SoundDefOf.Click.PlayOneShotOnCamera();
-                settings.RemoveTuning(currentDraft.GetCompositeKey());
-                ProfileDatabase.ApplyUserTunings(settings.CustomTunings);
-                HarmonyPatches.RefreshActivePawnGraphics();
-                LoadDraftForCurrentTarget();
+                RemoveRule(currentDraft);
                 SetBanner(T("HACF_Tune_ResetDone", "Restored current target to default."), MutedTextColor);
             }
 
@@ -477,6 +470,7 @@ namespace UniversalApparelCrossFit
             }
 
             string payload = CrossFitTuningExporter.BuildSubmissionPayloadJson(rules, settings.LastSubmitterName, submitNote);
+            uploadSnapshot = CrossFitTuningExporter.ExportTuningOverridesJson(rules);
             lastSubmitResult = null;
             SetBanner(T("HACF_Tune_Uploading", "Uploading parameters to community server..."), AccentColor);
             activeSubmitTask = CrossFitSubmitClient.SubmitAsync(payload);
@@ -489,6 +483,8 @@ namespace UniversalApparelCrossFit
             SubmitResult res = activeSubmitTask.Result;
             activeSubmitTask = null;
             lastSubmitResult = res;
+            string submitted = uploadSnapshot;
+            uploadSnapshot = null;
 
             if (res.Success)
             {
@@ -501,8 +497,7 @@ namespace UniversalApparelCrossFit
             else if (res.Message == "ENDPOINT_NOT_CONFIGURED")
             {
                 SoundDefOf.ClickReject.PlayOneShotOnCamera();
-                var rules = CrossFitTuningExporter.FilterNonNeutral(settings.CustomTunings);
-                GUIUtility.systemCopyBuffer = CrossFitTuningExporter.ExportTuningOverridesJson(rules);
+                GUIUtility.systemCopyBuffer = submitted;
                 SetBanner(T("HACF_Tune_UploadNotConfigured", "Upload endpoint not configured yet. JSON has been copied to clipboard."), ErrorColor);
             }
             else
@@ -541,6 +536,16 @@ namespace UniversalApparelCrossFit
                 DirTab.North => currentDraft.North ??= new UserDirTuning(),
                 _ => null
             };
+        }
+
+        private static bool DrawDirectionSlider(float x, ref float y, float width, string title,
+            ref float value, ref bool specified, float inherited, float min, float max, float step, string format, bool disabled)
+        {
+            float displayed = specified && !disabled ? value : inherited;
+            if (!DrawFloatSlider(x, ref y, width, title, ref displayed, min, max, step, format, disabled)) return false;
+            value = displayed;
+            specified = true;
+            return true;
         }
 
         private static bool DrawFloatSlider(
@@ -623,14 +628,6 @@ namespace UniversalApparelCrossFit
 
         private void LoadDraftForCurrentTarget()
         {
-            string key = $"{selectedApparelDef ?? ""}|{selectedRaceDef ?? ""}|{selectedBodyType ?? ""}";
-            UserTuningEntry existing = settings.FindTuning(key);
-            if (existing != null)
-            {
-                currentDraft = existing;
-                return;
-            }
-
             currentDraft = new UserTuningEntry
             {
                 ApparelDefName = selectedApparelDef ?? string.Empty,
@@ -638,19 +635,21 @@ namespace UniversalApparelCrossFit
                 BodyTypeDefName = selectedBodyType ?? string.Empty
             };
 
-            // Seed sliders from built-in tuning_overrides.json if an exact or parent baseline exists
-            TuningOverride builtIn = ProfileDatabase.ResolveBuiltInTuning(selectedApparelDef, selectedRaceDef, selectedBodyType, out _);
-            if (builtIn != null)
-            {
-                currentDraft.CopyValuesFrom(builtIn);
-            }
+            currentDraft.CopyValuesFrom(FitPlanResolver.ResolveDraft(selectedApparelDef, selectedRaceDef, selectedBodyType));
+        }
+
+        private void RemoveRule(UserTuningEntry entry)
+        {
+            settings.RemoveTuning(entry.GetCompositeKey());
+            HarmonyPatches.RefreshTuning(entry, remove: true);
+            LoadDraftForCurrentTarget();
         }
 
         private void CommitDraftLive()
         {
-            settings.UpsertTuning(currentDraft);
-            ProfileDatabase.ApplyUserTunings(settings.CustomTunings);
-            HarmonyPatches.RefreshActivePawnGraphics();
+            if (currentDraft.IsNeutral) settings.RemoveTuning(currentDraft.GetCompositeKey());
+            else settings.UpsertTuning(currentDraft);
+            HarmonyPatches.RefreshTuning(currentDraft);
         }
 
         private void OpenRaceDropdown()

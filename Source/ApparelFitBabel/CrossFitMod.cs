@@ -6,7 +6,7 @@ using UnityEngine;
 using Verse;
 using Verse.Sound;
 
-namespace UniversalApparelCrossFit
+namespace ApparelFitBabel
 {
     public enum CrossRaceUnlockScope
     {
@@ -240,18 +240,6 @@ namespace UniversalApparelCrossFit
             return changed;
         }
 
-        public UserTuningEntry FindTuning(string compositeKey)
-        {
-            if (string.IsNullOrEmpty(compositeKey) || CustomTunings == null) return null;
-            for (int i = 0; i < CustomTunings.Count; i++)
-            {
-                var e = CustomTunings[i];
-                if (e != null && string.Equals(e.GetCompositeKey(), compositeKey, StringComparison.OrdinalIgnoreCase))
-                    return e;
-            }
-            return null;
-        }
-
         public void UpsertTuning(UserTuningEntry entry)
         {
             if (entry == null) return;
@@ -318,13 +306,13 @@ namespace UniversalApparelCrossFit
             ProfileDatabase.Load(content.RootDir);
             ProfileDatabase.ApplyUserTunings(Settings.CustomTunings);
             CrossFitSubmitClient.LoadConfig(content.RootDir);
-            var harmony = new Harmony("sanguo.universalapparelcrossfit");
+            var harmony = new Harmony("sanguo.apparelfitbabel");
             HarmonyPatches.ApplyAll(harmony);
         }
 
         public override string SettingsCategory()
         {
-            return TranslateSafe("HACF_Category", "Universal Apparel Cross-Fit");
+            return TranslateSafe("HACF_Category", "服装适配:巴别塔");
         }
 
         public override void DoSettingsWindowContents(Rect inRect)
@@ -337,8 +325,6 @@ namespace UniversalApparelCrossFit
             bool prevWordWrap = Text.WordWrap;
 
             bool prevEnableDeform = Settings.EnableMeshDeformation;
-            bool prevUnlockWear = Settings.UnlockCrossRaceWearing;
-            CrossRaceUnlockScope prevUnlockScope = Settings.UnlockScope;
             float prevStrength = Settings.DeformStrength;
             bool needRefresh = false;
 
@@ -395,7 +381,6 @@ namespace UniversalApparelCrossFit
                             if (Settings.UnlockScope != CrossRaceUnlockScope.AllLoadedRaces)
                             {
                                 Settings.UnlockScope = CrossRaceUnlockScope.AllLoadedRaces;
-                                HarmonyPatches.RefreshActivePawnGraphics();
                             }
                         }),
                     new(
@@ -405,7 +390,6 @@ namespace UniversalApparelCrossFit
                             if (Settings.UnlockScope != CrossRaceUnlockScope.AdaptedRacesOnly)
                             {
                                 Settings.UnlockScope = CrossRaceUnlockScope.AdaptedRacesOnly;
-                                HarmonyPatches.RefreshActivePawnGraphics();
                             }
                         })
                 };
@@ -416,8 +400,6 @@ namespace UniversalApparelCrossFit
                 scopeBtnRect,
                 TranslateSafe("HACF_UnlockScope_Desc", "All Races covers loaded humanlike races. Adapted Races Only requires enabled profiles.\nBoth leave third-party apparel on humans unchanged."));
 
-            // Release players only need the switches. Keep legacy debugging tools and
-            // existing saved settings available to developers without exposing agent rules.
             if (Prefs.DevMode)
             {
                 Rect tuneBtnRect = new(inRect.xMax - tuneBtnW, y - 1f, tuneBtnW, 28f);
@@ -577,10 +559,7 @@ namespace UniversalApparelCrossFit
             if (Widgets.ButtonText(unlockAllRect, TranslateSafe("HACF_UnlockAll", "Unlock All")))
             {
                 SoundDefOf.Checkbox_TurnedOn.PlayOneShotOnCamera();
-                if (Settings.SetRacesRestricted(EnumerateDefNames(filteredBuffer), false))
-                {
-                    needRefresh = true;
-                }
+                Settings.SetRacesRestricted(EnumerateDefNames(filteredBuffer), false);
             }
 
             Rect enableAllRect = new(inRect.xMax - batchBtnW * 2f - btnGap, y, batchBtnW, toolbarH);
@@ -722,7 +701,6 @@ namespace UniversalApparelCrossFit
                             if (Settings.SetRaceRestricted(entry.DefName, nextRestricted))
                             {
                                 (nextRestricted ? SoundDefOf.Checkbox_TurnedOff : SoundDefOf.Checkbox_TurnedOn).PlayOneShotOnCamera();
-                                needRefresh = true;
                             }
                         }
                         TooltipHandler.TipRegion(
@@ -769,8 +747,6 @@ namespace UniversalApparelCrossFit
 
             if (needRefresh
                 || Settings.EnableMeshDeformation != prevEnableDeform
-                || Settings.UnlockCrossRaceWearing != prevUnlockWear
-                || Settings.UnlockScope != prevUnlockScope
                 || !Mathf.Approximately(Settings.DeformStrength, prevStrength))
             {
                 HarmonyPatches.RefreshActivePawnGraphics();

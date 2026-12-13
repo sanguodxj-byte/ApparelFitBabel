@@ -4,10 +4,9 @@ using System.IO;
 using System.Text.Json;
 using Verse;
 
-namespace UniversalApparelCrossFit;
+namespace ApparelFitBabel;
 
-// All lengths are in normalized texture space. Keyed separately from user/community
-// corrections so an agent run can never overwrite an existing player's tuning.
+// All lengths are in normalized texture space.
 public sealed record RegionFit
 {
     public float NeckWidth { get; init; } = 1;
@@ -15,6 +14,11 @@ public sealed record RegionFit
     public float ShoulderWidth { get; init; } = 1;
     public float ChestWidth { get; init; } = 1;
     public float WaistWidth { get; init; } = 1;
+    // An opt-in similarity transform uses one scale for the entire outfit.
+    // Its only directional refinements are registration offsets, not shape edits.
+    internal float UniformScale { get; init; }
+    public float OffsetX { get; init; }
+    public float OffsetY { get; init; }
     public float HipWidth { get; init; } = 1;
     public float HemWidth { get; init; } = 1;
     public float HemLength { get; init; } = 1;
@@ -45,7 +49,12 @@ public sealed record FitTarget
     public RegionFit South { get; init; }
     public RegionFit East { get; init; }
     public RegionFit North { get; init; }
-    public RegionFit For(Rot4 r) => r == Rot4.North ? North : r == Rot4.South ? South : East;
+    public float UniformScale { get; init; }
+    public RegionFit For(Rot4 r)
+    {
+        var fit = r == Rot4.North ? North : r == Rot4.South ? South : East;
+        return UniformScale > 0 ? (fit ?? FitRules.Neutral) with { UniformScale = this.UniformScale } : fit;
+    }
 }
 
 public sealed record Garment
@@ -65,15 +74,14 @@ public sealed record Garment
 
 public sealed class FitRules
 {
+    public Dictionary<string,float> SourceSideDegrees { get; init; } = new();
     public Dictionary<string,Garment> Garments { get; init; } = new();
     public Dictionary<string,FitTarget> Targets { get; init; } = new();
     public static FitRules Current { get; private set; } = new();
     private static readonly Garment Basic = new();
     public static readonly RegionFit Neutral = new();
 
-    // Direction matters. HAR races often reuse Human body-type names, so only the
-    // wearer's race def identifies a human. In the offline catalog Core and DLC share
-    // the Human source profile. In game the actual apparel content pack takes priority.
+    // Body type names can be shared across races. The wearer and apparel owner determine eligibility.
     public static bool NativeOnly(string wearerRace, string sourceRace, bool? officialApparel = null) =>
         string.Equals(wearerRace, "Human", StringComparison.OrdinalIgnoreCase) &&
         !(officialApparel ?? string.Equals(sourceRace, "Human", StringComparison.OrdinalIgnoreCase));

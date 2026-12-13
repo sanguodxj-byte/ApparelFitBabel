@@ -6,12 +6,10 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 
-namespace UniversalApparelCrossFit
+namespace ApparelFitBabel
 {
     public static class HarmonyPatches
     {
-        private static readonly Dictionary<int, string> ApparelFallbackBodyType = new();
-
         public static void ApplyAll(Harmony harmony)
         {
             harmony.PatchAll(Assembly.GetExecutingAssembly());
@@ -20,7 +18,7 @@ namespace UniversalApparelCrossFit
 
         public static void ClearFallbackCache()
         {
-            ApparelFallbackBodyType.Clear();
+            FitPlanResolver.Clear();
             Patch_TryGetGraphicApparel.ClearVariants();
         }
 
@@ -32,9 +30,19 @@ namespace UniversalApparelCrossFit
         public static void RefreshActivePawnGraphics()
         {
             MeshDeformer.ClearCache();
-            ApparelFallbackBodyType.Clear();
-            Patch_TryGetGraphicApparel.ClearVariants();
+            ClearFallbackCache();
+            RefreshPawns(null);
+        }
 
+        internal static void RefreshTuning(UserTuningEntry entry, bool remove = false)
+        {
+            ProfileDatabase.UpdateUserTuning(entry, remove);
+            MeshDeformer.InvalidateTuning(ProfileDatabase.UserKey(entry));
+            RefreshPawns(entry);
+        }
+
+        private static void RefreshPawns(UserTuningEntry scope)
+        {
             if (Current.ProgramState != ProgramState.Playing || Find.Maps == null)
             {
                 return;
@@ -49,12 +57,31 @@ namespace UniversalApparelCrossFit
                 for (int i = 0; i < pawns.Count; i++)
                 {
                     Pawn p = pawns[i];
-                    if (p?.RaceProps?.Humanlike != true) continue;
+                    if (p?.RaceProps?.Humanlike != true || (scope != null && !Matches(p, scope))) continue;
 
                     p.Drawer?.renderer?.SetAllGraphicsDirty();
                     PortraitsCache.SetDirty(p);
                 }
             }
+        }
+
+        private static bool Matches(Pawn pawn, UserTuningEntry scope)
+        {
+            const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
+            string race = pawn.def.defName;
+            if (!string.IsNullOrEmpty(scope.TargetRaceDefName) &&
+                !string.Equals(scope.TargetRaceDefName, race, comparison)) return false;
+            string requested = pawn.story?.bodyType?.defName;
+            if (!string.IsNullOrEmpty(scope.BodyTypeDefName) && !string.Equals(scope.BodyTypeDefName, requested, comparison)
+                && (!ProfileDatabase.Races.TryGetValue(race, out var profile) ||
+                    !profile.TryGetBodyType(requested, out var body, out _) || !string.Equals(scope.BodyTypeDefName, body, comparison)))
+                return false;
+            var worn = pawn.apparel?.WornApparel;
+            if (worn == null || worn.Count == 0) return false;
+            if (string.IsNullOrEmpty(scope.ApparelDefName)) return true;
+            foreach (var item in worn)
+                if (string.Equals(scope.ApparelDefName, item.def.defName, comparison)) return true;
+            return false;
         }
 
         private static void TryPatchHarCanWear(Harmony harmony)
@@ -64,7 +91,7 @@ namespace UniversalApparelCrossFit
                 Type rrsType = AccessTools.TypeByName("AlienRace.RaceRestrictionSettings");
                 if (rrsType == null)
                 {
-                    Log.Message("[UniversalApparelCrossFit] AlienRace.RaceRestrictionSettings not found (HAR not active); skipping CanWear patch.");
+                    Log.Message("[ApparelFitBabel] AlienRace.RaceRestrictionSettings not found (HAR not active); skipping CanWear patch.");
                     return;
                 }
 
@@ -73,12 +100,12 @@ namespace UniversalApparelCrossFit
                 {
                     var postfix = new HarmonyMethod(typeof(HarmonyPatches), nameof(CanWear_Postfix));
                     harmony.Patch(canWear, postfix: postfix);
-                    Log.Message("[UniversalApparelCrossFit] Patched AlienRace.RaceRestrictionSettings.CanWear for cross-race apparel.");
+                    Log.Message("[ApparelFitBabel] Patched AlienRace.RaceRestrictionSettings.CanWear for cross-race apparel.");
                 }
             }
             catch (Exception ex)
             {
-                Log.Warning($"[UniversalApparelCrossFit] Could not patch HAR CanWear: {ex.Message}");
+                Log.Warning($"[ApparelFitBabel] Could not patch HAR CanWear: {ex.Message}");
             }
         }
 
@@ -134,27 +161,22 @@ namespace UniversalApparelCrossFit
         [HarmonyPatch(typeof(ApparelGraphicRecordGetter), nameof(ApparelGraphicRecordGetter.TryGetGraphicApparel))]
         public static class Patch_TryGetGraphicApparel
         {
-            private static bool _inFallback;
+            [ThreadStatic] private static bool _inFallback;
 
             /// <summary>
             /// Pre-resolves bodyType fallback silently via ContentFinder(reportFailure: false) BEFORE vanilla
             /// GraphicDatabase.Get logs a red "Failed to find any textures at ..._Male" error when a Male/Hulk/Fat
             /// pawn wears Female-only (or single-bodyType) HAR apparel.
             /// </summary>
-            public static bool Prefix(Apparel apparel, ref BodyTypeDef bodyType, out bool __state,
+            public static bool Prefix(Apparel apparel, ref BodyTypeDef bodyType, out string __state,
                 bool forStatue, ref ApparelGraphicRecord rec, ref bool __result)
             {
-                __state = false;
-                if (_inFallback || !CrossFitMod.Settings.EnableMeshDeformation || apparel?.def?.apparel == null || bodyType == null || !ProfileDatabase.Loaded)
-                    return true;
-
+                __state = null;
+                if (_inFallback || bodyType == null || apparel == null) return true;
                 Pawn wearer = apparel.Wearer;
-                if (wearer?.def != null && (FitRules.NativeOnlyForWearer(wearer.def.defName, apparel.def)
-                    || !CrossFitMod.Settings.IsRaceAdaptationEnabled(wearer.def.defName)))
-                {
-                    ApparelFallbackBodyType.Remove(apparel.thingIDNumber);
-                    return true;
-                }
+                if (!forStatue) FitPlanResolver.Forget(apparel);
+                if (!FitPlanResolver.TrySource(apparel, wearer, out var srcRace)) return true;
+                __state = bodyType.defName;
 
                 string wornPath = apparel.WornGraphicPath;
                 if (string.IsNullOrEmpty(wornPath))
@@ -170,25 +192,14 @@ namespace UniversalApparelCrossFit
                     return true;
                 }
 
-                string srcRaceName = ProfileDatabase.ResolveApparelSourceRace(apparel.def);
-                if (srcRaceName == null || !ProfileDatabase.Races.TryGetValue(srcRaceName, out var srcRace))
-                    return true;
-
-                // Bind the actual variant before both the graphic and the mesh are resolved.
-                // Only switch to an existing complete set. Partial/style-specific sprites
-                // and non-torso graphics retain the original fallback code.
-                ApparelFallbackBodyType.Remove(apparel.thingIDNumber);
                 if (wearer?.def != null && wearer.DevelopmentalStage.Adult() &&
                     apparel.def.apparel.developmentalStageFilter.Has(DevelopmentalStage.Adult) &&
-                    CrossFitMod.Settings.DeformStrength > 0 &&
-                    srcRaceName != wearer.def.defName && !ProfileDatabase.ShouldSkipApparelDeform(apparel.def) &&
-                    apparel.def.apparel.layers?.Exists(l => l == ApparelLayerDefOf.OnSkin ||
-                        l == ApparelLayerDefOf.Middle || l == ApparelLayerDefOf.Shell) == true &&
-                    ProfileDatabase.Races.TryGetValue(wearer.def.defName, out var targetRace) &&
-                    targetRace.Profiles.TryGetValue(bodyType.defName, out var target))
+                    CrossFitMod.Settings.DeformStrength > 0 && srcRace.DefName != wearer.def.defName &&
+                    FitPlanResolver.TryTarget(apparel.def, wearer, bodyType.defName, out var targetRace,
+                        out var targetBody, out var target))
                 {
                     string chosen = FitRules.Select(apparel.def.defName, srcRace, targetRace.DefName,
-                        bodyType.defName, target, name => HasCompleteVariant(wornPath, name));
+                        targetBody, target, name => HasCompleteVariant(wornPath, name));
                     // Some HAR garments ship a single unsuffixed Graphic_Multi.
                     // Only use the catalogued fallback if a style hasn't provided a native variant.
                     var shared = FitRules.For(apparel.def.defName).SharedSource;
@@ -206,23 +217,20 @@ namespace UniversalApparelCrossFit
                         }
                         var g = GraphicDatabase.Get<Graphic_Multi>(wornPath,shader,apparel.def.graphicData.drawSize,apparel.DrawColor);
                         rec = new ApparelGraphicRecord(g,apparel);
-                        ApparelFallbackBodyType[apparel.thingIDNumber] = shared;
-                        __state = true;
+                        if (!forStatue) FitPlanResolver.Bind(apparel, __state, shared);
                         __result = true;
                         return false;
                     }
                     if (chosen != null && chosen != bodyType.defName)
                     {
                         bodyType = DefDatabase<BodyTypeDef>.GetNamedSilentFail(chosen);
-                        ApparelFallbackBodyType[apparel.thingIDNumber] = chosen;
-                        __state = true;
+                        if (!forStatue) FitPlanResolver.Bind(apparel, __state, chosen);
                         return true;
                     }
                 }
 
                 if (HasAnyApparelTexture(wornPath + "_" + bodyType.defName))
                 {
-                    ApparelFallbackBodyType.Remove(apparel.thingIDNumber);
                     return true;
                 }
 
@@ -234,8 +242,7 @@ namespace UniversalApparelCrossFit
                         && HasAnyApparelTexture(wornPath + "_" + BodyTypeDefOf.Child.defName))
                     {
                         bodyType = BodyTypeDefOf.Child;
-                        ApparelFallbackBodyType[apparel.thingIDNumber] = BodyTypeDefOf.Child.defName;
-                        __state = true;
+                        if (!forStatue) FitPlanResolver.Bind(apparel, __state, BodyTypeDefOf.Child.defName);
                     }
                     return true;
                 }
@@ -249,8 +256,7 @@ namespace UniversalApparelCrossFit
                     if (candBt != null && HasAnyApparelTexture(wornPath + "_" + candBtName))
                     {
                         bodyType = candBt;
-                        ApparelFallbackBodyType[apparel.thingIDNumber] = candBtName;
-                        __state = true;
+                        if (!forStatue) FitPlanResolver.Bind(apparel, __state, candBtName);
                         return true;
                     }
                 }
@@ -266,39 +272,19 @@ namespace UniversalApparelCrossFit
                     if (candBt != null && HasAnyApparelTexture(wornPath + "_" + candBtName))
                     {
                         bodyType = candBt;
-                        ApparelFallbackBodyType[apparel.thingIDNumber] = candBtName;
-                        __state = true;
+                        if (!forStatue) FitPlanResolver.Bind(apparel, __state, candBtName);
                         return true;
                     }
                 }
                 return true;
             }
 
-            public static void Postfix(Apparel apparel, BodyTypeDef bodyType, bool forStatue, ref ApparelGraphicRecord rec, ref bool __result, bool __state)
+            public static void Postfix(Apparel apparel, BodyTypeDef bodyType, bool forStatue, ref ApparelGraphicRecord rec, ref bool __result, string __state)
             {
-                if (_inFallback || !CrossFitMod.Settings.EnableMeshDeformation || apparel?.def == null || !ProfileDatabase.Loaded)
+                if (_inFallback || __state == null || !FitPlanResolver.TrySource(apparel, apparel?.Wearer, out var srcRace))
                     return;
-
-                Pawn wearer = apparel.Wearer;
-                if (wearer?.def != null && (FitRules.NativeOnlyForWearer(wearer.def.defName, apparel.def)
-                    || !CrossFitMod.Settings.IsRaceAdaptationEnabled(wearer.def.defName)))
-                {
-                    ApparelFallbackBodyType.Remove(apparel.thingIDNumber);
-                    return;
-                }
-
-                string srcRaceName = ProfileDatabase.ResolveApparelSourceRace(apparel.def);
-                if (srcRaceName == null || !ProfileDatabase.Races.TryGetValue(srcRaceName, out var srcRace))
-                    return;
-
-                if (__result && rec.graphic != null && !IsMissingTexture(rec.graphic))
-                {
-                    if (!__state)
-                    {
-                        ApparelFallbackBodyType.Remove(apparel.thingIDNumber);
-                    }
-                    return;
-                }
+                if (__result && rec.graphic != null && !IsMissingTexture(rec.graphic)) return;
+                if (!forStatue) FitPlanResolver.Forget(apparel);
 
                 // For Child bodyType on child-only apparel, do not fall back to unrelated Adult sprites
                 bool isChildOnly = apparel.def.apparel != null
@@ -315,7 +301,7 @@ namespace UniversalApparelCrossFit
                         {
                             rec = childRec;
                             __result = true;
-                            ApparelFallbackBodyType[apparel.thingIDNumber] = BodyTypeDefOf.Child.defName;
+                            if (!forStatue) FitPlanResolver.Bind(apparel, __state, BodyTypeDefOf.Child.defName);
                             return;
                         }
                     }
@@ -344,7 +330,7 @@ namespace UniversalApparelCrossFit
                         {
                             rec = fallbackRec;
                             __result = true;
-                            ApparelFallbackBodyType[apparel.thingIDNumber] = candBtName;
+                            if (!forStatue) FitPlanResolver.Bind(apparel, __state, candBtName);
                             return;
                         }
                     }
@@ -402,63 +388,7 @@ namespace UniversalApparelCrossFit
         {
             public static void Postfix(PawnRenderNode_Apparel __instance, Pawn pawn, ref GraphicMeshSet __result)
             {
-                if (__result == null || !CrossFitMod.Settings.EnableMeshDeformation || !ProfileDatabase.Loaded)
-                    return;
-                if (pawn?.def == null || pawn.story?.bodyType == null)
-                    return;
-                if (!CrossFitMod.Settings.IsRaceAdaptationEnabled(pawn.def.defName))
-                    return;
-
-                Apparel apparel = __instance.apparel;
-                if (apparel?.def?.apparel == null)
-                    return;
-
-                if (FitRules.NativeOnlyForWearer(pawn.def.defName, apparel.def))
-                {
-                    ApparelFallbackBodyType.Remove(apparel.thingIDNumber);
-                    return;
-                }
-
-                var layers = apparel.def.apparel.layers;
-                if (layers == null || layers.Count == 0)
-                    return;
-                bool hasTorsoLayer = false;
-                for (int i = 0; i < layers.Count; i++)
-                {
-                    var l = layers[i];
-                    if (l == ApparelLayerDefOf.OnSkin || l == ApparelLayerDefOf.Middle || l == ApparelLayerDefOf.Shell)
-                    {
-                        hasTorsoLayer = true;
-                        break;
-                    }
-                }
-                if (!hasTorsoLayer || ProfileDatabase.ShouldSkipApparelDeform(apparel.def))
-                    return;
-
-                string dstRaceName = pawn.def.defName;
-                string srcRaceName = ProfileDatabase.ResolveApparelSourceRace(apparel.def);
-                if (string.IsNullOrEmpty(srcRaceName))
-                    return;
-
-                if (!ProfileDatabase.Races.TryGetValue(srcRaceName, out var srcRace) ||
-                    !ProfileDatabase.Races.TryGetValue(dstRaceName, out var dstRace))
-                    return;
-
-                string dstBtName = pawn.story.bodyType.defName;
-                if (!dstRace.TryGetBodyType(dstBtName, out string resolvedDstBt, out var dstSil))
-                    return;
-
-                string preferredSrcBt = ApparelFallbackBodyType.TryGetValue(apparel.thingIDNumber, out string fb)
-                    ? fb
-                    : dstBtName;
-                if (!srcRace.TryGetBodyType(preferredSrcBt, out string resolvedSrcBt, out var srcSil))
-                    return;
-
-                // Skip when BOTH race AND race-owned bodyType match identically (unless an explicit target-race override exists)
-                if (string.Equals(srcRaceName, dstRaceName, StringComparison.OrdinalIgnoreCase)
-                    && string.Equals(resolvedSrcBt, resolvedDstBt, StringComparison.OrdinalIgnoreCase)
-                    && !ProfileDatabase.HasExplicitTargetRaceTuning(apparel.def.defName, dstRaceName))
-                    return;
+                if (__result == null || !FitPlanResolver.TryResolve(__instance.apparel, pawn, out var plan)) return;
 
                 float baseW = 0f;
                 float baseH = 0f;
@@ -477,14 +407,7 @@ namespace UniversalApparelCrossFit
                 }
                 catch { }
 
-                float defaultStiffness = ProfileDatabase.ResolveDefaultStiffness(apparel.def, pawn);
-
-                __result = MeshDeformer.GetOrBuild(
-                    apparel.def.defName,
-                    srcRace, resolvedSrcBt, srcSil,
-                    dstRace, resolvedDstBt, dstSil,
-                    CrossFitMod.Settings.DeformStrength,
-                    baseW, baseH, defaultStiffness);
+                __result = MeshDeformer.GetOrBuild(plan, CrossFitMod.Settings.DeformStrength, baseW, baseH);
             }
         }
     }

@@ -6,7 +6,7 @@ using System.Text.Json;
 using UnityEngine;
 using Verse;
 
-namespace UniversalApparelCrossFit
+namespace ApparelFitBabel
 {
     /// <summary>
     /// Serializes user-authored tuning overrides into minimal schema-v3 JSON compatible with
@@ -51,12 +51,16 @@ namespace UniversalApparelCrossFit
 
         public static string SaveExportToDisk(IReadOnlyList<UserTuningEntry> entries)
         {
-            string dir = Path.Combine(GenFilePaths.ConfigFolderPath, "UniversalApparelCrossFit", "ExportedTunings");
+            string dir = Path.Combine(GenFilePaths.ConfigFolderPath, "ApparelFitBabel", "ExportedTunings");
             Directory.CreateDirectory(dir);
             string fileName = $"tuning_override_{DateTime.Now:yyyyMMdd_HHmmss}.json";
             string fullPath = Path.Combine(dir, fileName);
             string json = ExportTuningOverridesJson(entries, indented: true);
-            File.WriteAllText(fullPath, json, Encoding.UTF8);
+            if (File.Exists(fullPath))
+                fullPath = Path.Combine(dir, $"{Path.GetFileNameWithoutExtension(fileName)}_{Guid.NewGuid():N}.json");
+            using var stream = new FileStream(fullPath, FileMode.CreateNew, FileAccess.Write);
+            using var writer = new StreamWriter(stream, Encoding.UTF8);
+            writer.Write(json);
             return fullPath;
         }
 
@@ -237,6 +241,7 @@ namespace UniversalApparelCrossFit
             if (Mathf.Abs(e.ScaleY - 1f) >= 0.0005f) writer.WriteNumber("scaleY", Round4(e.ScaleY));
             if (e.HasStrength) writer.WriteNumber("strength", Round4(e.Strength));
 
+            if (e.HasStiffness) writer.WriteNumber("stiffness", Round4(e.Stiffness));
             WriteDirTuning(writer, "south", e.South);
             WriteDirTuning(writer, "east", e.East);
             WriteDirTuning(writer, "north", e.North);
@@ -245,14 +250,16 @@ namespace UniversalApparelCrossFit
 
         private static void WriteDirTuning(Utf8JsonWriter writer, string propName, UserDirTuning d)
         {
-            if (d == null || d.IsNeutral) return;
+            var values = d?.ToDirTuning();
+            if (values == null) return;
             writer.WritePropertyName(propName);
             writer.WriteStartObject();
-            if (Mathf.Abs(d.OffsetX) >= 0.0005f) writer.WriteNumber("offsetX", Round4(d.OffsetX));
-            if (Mathf.Abs(d.OffsetY) >= 0.0005f) writer.WriteNumber("offsetY", Round4(d.OffsetY));
-            if (Mathf.Abs(d.ScaleX - 1f) >= 0.0005f) writer.WriteNumber("scaleX", Round4(d.ScaleX));
-            if (Mathf.Abs(d.ScaleY - 1f) >= 0.0005f) writer.WriteNumber("scaleY", Round4(d.ScaleY));
-            if (d.HasStrength) writer.WriteNumber("strength", Round4(d.Strength));
+            if (values.OffsetX is float ox) writer.WriteNumber("offsetX", Round4(ox));
+            if (values.OffsetY is float oy) writer.WriteNumber("offsetY", Round4(oy));
+            if (values.ScaleX is float sx) writer.WriteNumber("scaleX", Round4(sx));
+            if (values.ScaleY is float sy) writer.WriteNumber("scaleY", Round4(sy));
+            if (values.Strength is float strength) writer.WriteNumber("strength", Round4(strength));
+            if (values.Stiffness is float stiffness) writer.WriteNumber("stiffness", Round4(stiffness));
             writer.WriteEndObject();
         }
 

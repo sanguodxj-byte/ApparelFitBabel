@@ -1,6 +1,23 @@
 {
   "schemaVersion": 1,
+  "sourceSideDegrees": {
+    "Ratkin": 14
+  },
   "targets": {
+    "RK_Apparel_SpaceArmor/Milira_Race/Female": {
+      "uniformScale": 0.925,
+      "east": {
+        "offsetX": -0.044,
+        "offsetY": -0.002
+      }
+    },
+    "RK_Plate/Milira_Race/Female": {
+      "uniformScale": 0.96,
+      "east": {
+        "offsetX": -0.013,
+        "offsetY": -0.015
+      }
+    },
     "Apparel_Duster/Alien_Destrier/Hulk": {
       "preferredSourceBodyType": "Thin",
       "east": {
@@ -6262,22 +6279,29 @@
     },
     "Mugirl_RA_PowerArmor/Ratkin/Thin": {
       "south": {
-        "waistWidth": 1.16,
-        "hipWidth": 1.1,
-        "neckOffset": 0.012,
-        "hemLength": 1.06,
-        "anchorDelta": 0.035
+        "waistWidth": 1.04,
+        "hipWidth": 1.02,
+        "neckOffset": -0.015,
+        "hemLength": 1.02,
+        "anchorDelta": 0.025,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       },
       "east": {
-        "waistWidth": 1.16,
-        "hipWidth": 1.1,
-        "hemLength": 1.06,
-        "anchorDelta": 0.035,
-        "backDepth": 1.1
+        "waistWidth": 1.04,
+        "hipWidth": 1.02,
+        "neckOffset": -0.015,
+        "hemLength": 1.02,
+        "anchorDelta": 0.025,
+        "backDepth": 0.98,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       },
       "north": {
-        "neckOffset": 0.012,
-        "anchorDelta": 0.035
+        "neckOffset": -0.015,
+        "anchorDelta": 0.025,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       }
     },
     "Epona_Apparel_BreastPlate/Axolotl/Thin": {
@@ -6395,21 +6419,27 @@
         "waistWidth": 1.16,
         "neckOffset": 0.012,
         "hemLength": 1.06,
-        "anchorDelta": 0.035
+        "anchorDelta": 0.035,
+        "pelvisEnd": 0.95,
+        "hemArc": 0.012
       },
       "east": {
         "shoulderWidth": 1.08,
         "waistWidth": 1.08,
         "anchorDelta": 0.035,
         "frontDepth": 1.2,
-        "backDepth": 1.1
+        "backDepth": 1.1,
+        "pelvisEnd": 0.95,
+        "hemArc": 0.012
       },
       "north": {
         "chestWidth": 1.18,
         "waistWidth": 1.16,
         "neckOffset": 0.012,
         "hemLength": 1.06,
-        "anchorDelta": 0.035
+        "anchorDelta": 0.035,
+        "pelvisEnd": 0.95,
+        "hemArc": 0.012
       }
     },
     "Mincho_Cape/Axolotl/Thin": {
@@ -6467,12 +6497,16 @@
         "hipWidth": 0.96,
         "hemWidth": 0.96,
         "anchorDelta": -0.035,
-        "regionStiffness": 1.7
+        "regionStiffness": 1.7,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.015
       },
       "east": {
-        "hipWidth": 1.1,
+        "hipWidth": 1.06,
         "neckOffset": -0.025,
-        "anchorDelta": -0.035
+        "anchorDelta": -0.035,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.015
       },
       "north": {
         "shoulderWidth": 0.94,
@@ -6480,28 +6514,30 @@
         "waistWidth": 0.94,
         "hipWidth": 0.96,
         "neckOffset": -0.025,
-        "anchorDelta": -0.035
+        "anchorDelta": -0.035,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.015
       }
     },
     "Mugirl_KnightMountCoat/Axolotl/Thin": {
       "south": {
-        "shoulderWidth": 1.16,
-        "chestWidth": 1.08,
-        "waistWidth": 1.08,
-        "neckOffset": -0.025,
+        "shoulderWidth": 1.04,
+        "chestWidth": 1.04,
+        "waistWidth": 1.04,
+        "neckOffset": -0.02,
         "hemLength": 1.06,
         "anchorDelta": 0.035
       },
       "east": {
-        "chestWidth": 1.18,
-        "waistWidth": 1.16,
+        "chestWidth": 1.02,
+        "waistWidth": 1.06,
         "hemLength": 1.06,
         "anchorDelta": 0.035,
-        "frontDepth": 1.2
+        "frontDepth": 0.94
       },
       "north": {
-        "shoulderWidth": 1.16,
-        "chestWidth": 1.18,
+        "shoulderWidth": 1.08,
+        "chestWidth": 1.08,
         "anchorDelta": 0.035
       }
     },
@@ -6988,22 +7024,29 @@
     "Mugirl_WeddingDress/Ratkin/Thin": {
       "south": {
         "neckOffset": 0.012,
-        "anchorDelta": 0.035
+        "anchorDelta": 0.035,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.012
       },
       "east": {
         "waistWidth": 1.16,
         "hipWidth": 1.1,
         "neckOffset": 0.012,
         "anchorDelta": 0.035,
-        "frontDepth": 1.1,
-        "backDepth": 1.1
+        "frontDepth": 0.94,
+        "backDepth": 1.1,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.012,
+        "chestWidth": 1.0
       },
       "north": {
         "chestWidth": 1.08,
         "waistWidth": 1.16,
         "hemWidth": 1.1,
         "neckOffset": 0.012,
-        "anchorDelta": 0.035
+        "anchorDelta": 0.035,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.012
       }
     },
     "MR_HuntingCoat/Axolotl/Thin": {
@@ -7330,7 +7373,9 @@
         "chestWidth": 1.18,
         "neckOffset": 0.012,
         "hemLength": 0.94,
-        "anchorDelta": 0.035
+        "anchorDelta": 0.035,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       },
       "east": {
         "shoulderWidth": 1.16,
@@ -7341,12 +7386,16 @@
         "hemLength": 1.06,
         "anchorDelta": 0.035,
         "frontDepth": 1.2,
-        "backDepth": 1.1
+        "backDepth": 1.1,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       },
       "north": {
         "chestWidth": 1.18,
         "waistWidth": 1.08,
-        "anchorDelta": 0.035
+        "anchorDelta": 0.035,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       }
     },
     "Wolfein_OutdoorJacket/Axolotl/Thin": {
@@ -7410,22 +7459,25 @@
     "Mugirl_PlateArmor/Ratkin/Thin": {
       "south": {
         "chestWidth": 1.18,
-        "hemLength": 1.06,
-        "anchorDelta": 0.035
+        "anchorDelta": 0.035,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.012
       },
       "east": {
         "waistWidth": 1.16,
         "hipWidth": 1.1,
         "hemWidth": 1.1,
-        "hemLength": 1.06,
         "anchorDelta": 0.035,
-        "frontDepth": 1.2,
-        "backDepth": 1.1
+        "frontDepth": 0.98,
+        "backDepth": 1.02,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.012
       },
       "north": {
         "chestWidth": 1.18,
-        "hemLength": 1.06,
-        "anchorDelta": 0.035
+        "anchorDelta": 0.035,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.012
       }
     },
     "Tailin_Short_Lab_Coats/Axolotl/Thin": {
@@ -7478,15 +7530,15 @@
       },
       "east": {
         "shoulderWidth": 1.08,
-        "chestWidth": 1.18,
+        "chestWidth": 1.0,
         "waistWidth": 1.16,
         "hipWidth": 1.1,
         "hemWidth": 1.1,
         "neckOffset": -0.025,
         "hemLength": 1.06,
         "anchorDelta": 0.035,
-        "frontDepth": 1.2,
-        "backDepth": 1.1
+        "frontDepth": 0.94,
+        "backDepth": 1.04
       },
       "north": {
         "chestWidth": 1.18,
@@ -7622,7 +7674,9 @@
       "south": {
         "chestWidth": 1.08,
         "waistWidth": 1.08,
-        "hemLength": 0.94
+        "hemLength": 0.94,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       },
       "east": {
         "shoulderWidth": 1.16,
@@ -7633,12 +7687,16 @@
         "hemLength": 1.06,
         "anchorDelta": 0.035,
         "frontDepth": 1.2,
-        "backDepth": 1.1
+        "backDepth": 1.1,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       },
       "north": {
         "chestWidth": 1.18,
         "waistWidth": 1.16,
-        "hemLength": 0.94
+        "hemLength": 0.94,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       }
     },
     "Wolfein_TacticalJacket_Pants/Axolotl/Thin": {
@@ -8021,18 +8079,25 @@
         "waistWidth": 0.94,
         "hipWidth": 0.96,
         "hemWidth": 0.96,
-        "hemLength": 1.06
+        "hemLength": 1.06,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.012
       },
       "east": {
         "shoulderWidth": 1.16,
-        "chestWidth": 1.18,
+        "chestWidth": 1.0,
         "waistWidth": 1.16,
         "hipWidth": 1.1,
-        "anchorDelta": 0.035
+        "anchorDelta": 0.035,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.012,
+        "frontDepth": 0.94
       },
       "north": {
         "hemLength": 1.06,
-        "anchorDelta": 0.035
+        "anchorDelta": 0.035,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.012
       }
     },
     "Mugirl_ReconArmor/Ratkin/Thin": {
@@ -8527,17 +8592,23 @@
         "waistWidth": 0.94,
         "hipWidth": 0.96,
         "anchorDelta": -0.035,
-        "regionStiffness": 0.5
+        "regionStiffness": 0.5,
+        "pelvisEnd": 0.91,
+        "hemArc": 0.012
       },
       "east": {
         "neckOffset": -0.025,
-        "frontDepth": 0.96
+        "frontDepth": 0.96,
+        "pelvisEnd": 0.92,
+        "hemArc": 0.012
       },
       "north": {
         "waistWidth": 0.94,
         "hipWidth": 0.96,
         "hemWidth": 0.96,
-        "neckOffset": -0.025
+        "neckOffset": -0.025,
+        "pelvisEnd": 0.91,
+        "hemArc": 0.012
       }
     },
     "Raven_Apparel_FusangRobe/Ratkin/Thin": {
@@ -8545,17 +8616,20 @@
         "shoulderWidth": 0.94,
         "chestWidth": 0.94,
         "hemWidth": 0.96,
-        "hemLength": 1.06
+        "pelvisEnd": 0.91,
+        "hemArc": 0.012
       },
       "east": {
         "chestWidth": 1.18,
         "waistWidth": 1.16,
-        "hemLength": 1.06
+        "pelvisEnd": 0.91,
+        "hemArc": 0.012
       },
       "north": {
         "chestWidth": 0.94,
         "waistWidth": 0.94,
-        "hemLength": 1.06
+        "pelvisEnd": 0.91,
+        "hemArc": 0.012
       }
     },
     "Kurin_OnSkin_Traditional_Coat/Ratkin/Thin": {
@@ -8827,8 +8901,10 @@
         "anchorDelta": 0.035
       },
       "east": {
-        "hemLength": 1.06,
-        "anchorDelta": 0.035
+        "hemLength": 0.96,
+        "anchorDelta": 0.035,
+        "pelvisEnd": 0.93,
+        "hemArc": 0.012
       },
       "north": {
         "hemLength": 0.94,
@@ -9150,18 +9226,24 @@
     "Raven_Apparel_SheepMiko/Ratkin/Thin": {
       "south": {
         "hipWidth": 0.96,
-        "anchorDelta": 0.035
+        "anchorDelta": 0.035,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       },
       "east": {
         "chestWidth": 1.08,
-        "waistWidth": 1.16,
-        "hemLength": 1.06
+        "waistWidth": 1.04,
+        "backDepth": 0.94,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       },
       "north": {
         "shoulderWidth": 0.94,
         "chestWidth": 0.94,
         "waistWidth": 0.94,
-        "hipWidth": 0.96
+        "hipWidth": 0.96,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       }
     },
     "Mincho_MercenaryArmor/Axolotl/Thin": {
@@ -9222,7 +9304,9 @@
         "anchorDelta": 0.035
       },
       "east": {
-        "waistWidth": 0.94
+        "waistWidth": 0.94,
+        "pelvisEnd": 0.94,
+        "hemArc": 0.012
       },
       "north": {
         "hemLength": 1.06
@@ -9507,12 +9591,16 @@
       "south": {
         "waistWidth": 0.94,
         "hipWidth": 0.96,
-        "neckOffset": -0.025
+        "neckOffset": -0.025,
+        "pelvisEnd": 0.91,
+        "hemArc": 0.012
       },
       "east": {
         "shoulderWidth": 1.16,
         "neckOffset": -0.025,
-        "anchorDelta": -0.035
+        "anchorDelta": -0.035,
+        "pelvisEnd": 0.91,
+        "hemArc": 0.012
       },
       "north": {
         "hemLength": 1.06
@@ -9704,13 +9792,37 @@
       }
     },
     "Apparel_RobeRoyal/Axolotl/Thin": {
+      "preferredSourceBodyType": "Female",
       "south": {
-        "neckOffset": 0.012,
-        "hemLength": 1.06,
-        "anchorDelta": 0.035
+        "neckWidth": 1.14,
+        "shoulderWidth": 1.3,
+        "chestWidth": 1.34,
+        "waistWidth": 1.34,
+        "hipWidth": 1.36,
+        "hemWidth": 1.36,
+        "regionStiffness": 2.0,
+        "anchorDelta": 0.02
       },
       "east": {
-        "anchorDelta": 0.035
+        "shoulderWidth": 1.26,
+        "chestWidth": 1.3,
+        "waistWidth": 1.3,
+        "hipWidth": 1.3,
+        "hemWidth": 1.3,
+        "frontDepth": 1.28,
+        "backDepth": 1.28,
+        "regionStiffness": 2.0,
+        "anchorDelta": 0.02
+      },
+      "north": {
+        "neckWidth": 1.14,
+        "shoulderWidth": 1.3,
+        "chestWidth": 1.34,
+        "waistWidth": 1.34,
+        "hipWidth": 1.36,
+        "hemWidth": 1.36,
+        "regionStiffness": 2.0,
+        "anchorDelta": 0.02
       }
     },
     "MR_wintercoat/Ratkin/Thin": {
@@ -10158,14 +10270,20 @@
       "south": {
         "shoulderWidth": 1.16,
         "waistWidth": 0.94,
-        "neckOffset": -0.025
+        "neckOffset": -0.025,
+        "pelvisEnd": 0.91,
+        "hemArc": 0.012
       },
       "east": {
         "shoulderWidth": 1.08,
-        "neckOffset": -0.012
+        "neckOffset": -0.012,
+        "pelvisEnd": 0.92,
+        "hemArc": 0.012
       },
       "north": {
-        "shoulderWidth": 1.16
+        "shoulderWidth": 1.16,
+        "pelvisEnd": 0.91,
+        "hemArc": 0.012
       }
     },
     "Tailin_Trench_Raider_Armour/Ratkin/Thin": {
@@ -10354,6 +10472,775 @@
       },
       "north": {
         "neckOffset": -0.012
+      }
+    },
+    "Apparel_BodyStrap/Mugirl/Female": {
+      "south": {
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035,
+        "frontDepth": 1.1,
+        "backDepth": 0.96
+      },
+      "north": {
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "hipWidth": 0.96,
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_BodyStrap/Mincho_ThingDef/Mincho_Body_Large_Mintchoco_Slime": {
+      "south": {
+        "shoulderWidth": 0.94,
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035,
+        "backDepth": 0.96
+      },
+      "north": {
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_BodyStrap/Alien_Destrier/Hulk": {
+      "south": {
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "hemLength": 0.94
+      },
+      "east": {
+        "hemLength": 0.94
+      },
+      "north": {
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "hemLength": 0.94
+      }
+    },
+    "Apparel_BodyStrap/HAR_Outerm/Female": {
+      "south": {
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035,
+        "backDepth": 0.96
+      },
+      "north": {
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_BodyStrap/Axolotl/Thin": {
+      "south": {
+        "shoulderWidth": 1.16,
+        "waistWidth": 1.08,
+        "hemLength": 1.06,
+        "anchorDelta": 0.035
+      },
+      "east": {
+        "hemLength": 1.06,
+        "anchorDelta": 0.035
+      },
+      "north": {
+        "hemLength": 1.06,
+        "anchorDelta": 0.035
+      }
+    },
+    "Apparel_BodyStrap/Ratkin/Thin": {
+      "south": {
+        "chestWidth": 0.94
+      },
+      "north": {
+        "chestWidth": 0.94,
+        "hipWidth": 0.96
+      }
+    },
+    "Apparel_Burka/Mugirl/Female": {
+      "south": {
+        "neckWidth": 1.1
+      },
+      "east": {
+        "chestWidth": 1.18
+      },
+      "north": {
+        "neckWidth": 1.1
+      }
+    },
+    "Apparel_Burka/Mincho_ThingDef/Mincho_Body_Large_Mintchoco_Slime": {
+      "south": {
+        "hemLength": 1.06
+      },
+      "north": {
+        "hemLength": 1.06
+      }
+    },
+    "Apparel_Burka/Ratkin/Thin": {
+      "south": {
+        "neckWidth": 1.1
+      },
+      "east": {
+        "frontDepth": 1.1
+      },
+      "north": {
+        "neckWidth": 1.1
+      }
+    },
+    "Apparel_LabCoat/Mincho_ThingDef/Mincho_Body_Large_Mintchoco_Slime": {
+      "preferredSourceBodyType": "Female",
+      "south": {
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "neckOffset": -0.025
+      },
+      "east": {
+        "chestWidth": 1.18,
+        "waistWidth": 1.16,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_LabCoat/Alien_Destrier/Hulk": {
+      "preferredSourceBodyType": "Female",
+      "south": {
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "shoulderWidth": 1.16,
+        "chestWidth": 1.18,
+        "waistWidth": 1.16,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_LabCoat/HAR_Outerm/Female": {
+      "south": {
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "shoulderWidth": 1.08,
+        "chestWidth": 1.18,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_LabCoat/Ratkin/Thin": {
+      "east": {
+        "hemLength": 0.94,
+        "frontDepth": 0.96,
+        "backDepth": 1.1
+      }
+    },
+    "Apparel_RobeRoyal/Mugirl/Female": {
+      "south": {
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "neckOffset": -0.025,
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "chestWidth": 1.18,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_RobeRoyal/Mincho_ThingDef/Mincho_Body_Large_Mintchoco_Slime": {
+      "south": {
+        "waistWidth": 0.94,
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "chestWidth": 1.18,
+        "neckOffset": -0.025
+      },
+      "north": {
+        "hemLength": 1.06
+      }
+    },
+    "Apparel_RobeRoyal/Alien_Destrier/Hulk": {
+      "preferredSourceBodyType": "Female",
+      "south": {
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "shoulderWidth": 1.16,
+        "chestWidth": 1.18,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_RobeRoyal/HAR_Outerm/Female": {
+      "south": {
+        "waistWidth": 0.94
+      },
+      "east": {
+        "chestWidth": 1.08,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_RobeRoyal/Ratkin/Thin": {
+      "south": {
+        "chestWidth": 0.94,
+        "waistWidth": 0.94
+      },
+      "east": {
+        "hemLength": 0.94,
+        "backDepth": 1.1
+      }
+    },
+    "Apparel_Sash/Mugirl/Female": {
+      "south": {
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "shoulderWidth": 1.16,
+        "chestWidth": 1.08,
+        "waistWidth": 1.08,
+        "hipWidth": 1.1,
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      },
+      "north": {
+        "shoulderWidth": 0.94,
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_Sash/Mincho_ThingDef/Mincho_Body_Large_Mintchoco_Slime": {
+      "south": {
+        "chestWidth": 0.94,
+        "neckOffset": -0.025,
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "anchorDelta": -0.035
+      },
+      "north": {
+        "chestWidth": 0.94,
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_Sash/Alien_Destrier/Hulk": {
+      "south": {
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "neckOffset": 0.012
+      },
+      "north": {
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_Sash/HAR_Outerm/Female": {
+      "south": {
+        "neckOffset": -0.025,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "shoulderWidth": 1.16,
+        "chestWidth": 1.08,
+        "waistWidth": 1.16,
+        "neckOffset": -0.012,
+        "anchorDelta": -0.035
+      },
+      "north": {
+        "chestWidth": 0.94,
+        "hemLength": 0.94,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_Sash/Axolotl/Thin": {
+      "south": {
+        "shoulderWidth": 1.08,
+        "waistWidth": 1.08,
+        "hemLength": 1.06,
+        "anchorDelta": 0.035
+      },
+      "east": {
+        "hemLength": 1.06
+      },
+      "north": {
+        "shoulderWidth": 0.94,
+        "chestWidth": 0.94,
+        "hipWidth": 0.96,
+        "neckOffset": -0.025
+      }
+    },
+    "Apparel_Burka/Axolotl/Thin": {
+      "south": {
+        "neckWidth": 1.12,
+        "shoulderWidth": 1.22,
+        "chestWidth": 1.24,
+        "waistWidth": 1.24,
+        "hipWidth": 1.24,
+        "hemWidth": 1.24,
+        "regionStiffness": 1.7,
+        "anchorDelta": 0.02
+      },
+      "east": {
+        "shoulderWidth": 1.18,
+        "chestWidth": 1.2,
+        "waistWidth": 1.2,
+        "hipWidth": 1.2,
+        "hemWidth": 1.2,
+        "frontDepth": 1.18,
+        "backDepth": 1.18,
+        "regionStiffness": 1.7,
+        "anchorDelta": 0.02
+      },
+      "north": {
+        "neckWidth": 1.12,
+        "shoulderWidth": 1.22,
+        "chestWidth": 1.24,
+        "waistWidth": 1.24,
+        "hipWidth": 1.24,
+        "hemWidth": 1.24,
+        "regionStiffness": 1.7,
+        "anchorDelta": 0.02
+      }
+    },
+    "Apparel_BasicShirt/Kurin_Race/Female": {
+      "south": {
+        "anchorDelta": 0.035
+      },
+      "east": {
+        "chestWidth": 1.18,
+        "waistWidth": 1.16,
+        "anchorDelta": 0.035,
+        "frontDepth": 1.1
+      },
+      "north": {
+        "anchorDelta": 0.035
+      }
+    },
+    "Apparel_BasicShirt/Rabbie/Thin": {
+      "north": {
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "hipWidth": 0.96,
+        "neckOffset": 0.012
+      }
+    },
+    "Apparel_BasicShirt/Maru/Female": {
+      "south": {
+        "shoulderWidth": 0.94,
+        "neckOffset": 0.012
+      },
+      "north": {
+        "shoulderWidth": 0.94,
+        "chestWidth": 0.94,
+        "waistWidth": 0.94
+      }
+    },
+    "Apparel_BasicShirt/Yuran_Race/Thin": {
+      "preferredSourceBodyType": "Female",
+      "east": {
+        "chestWidth": 1.18,
+        "frontDepth": 1.1
+      }
+    },
+    "Apparel_BasicShirt/HAR_Silkiera/Female": {
+      "south": {
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "neckOffset": -0.025,
+        "anchorDelta": -0.035,
+        "frontDepth": 1.1
+      }
+    },
+    "Apparel_BasicShirt/Alien_Moyo/Female": {
+      "east": {
+        "anchorDelta": -0.035
+      },
+      "north": {
+        "shoulderWidth": 0.94,
+        "chestWidth": 0.94,
+        "waistWidth": 0.94
+      }
+    },
+    "Apparel_Duster/Kurin_Race/Female": {
+      "south": {
+        "anchorDelta": 0.035
+      },
+      "east": {
+        "waistWidth": 1.16,
+        "anchorDelta": 0.035,
+        "frontDepth": 1.1,
+        "backDepth": 1.1
+      }
+    },
+    "Apparel_Duster/Maru/Female": {
+      "south": {
+        "chestWidth": 0.94
+      },
+      "east": {
+        "neckOffset": 0.012
+      }
+    },
+    "Apparel_Duster/Yuran_Race/Thin": {
+      "south": {
+        "neckOffset": 0.012
+      },
+      "east": {
+        "neckOffset": 0.012
+      }
+    },
+    "Apparel_Duster/HAR_Silkiera/Female": {
+      "east": {
+        "chestWidth": 1.08,
+        "neckOffset": -0.012,
+        "frontDepth": 1.1
+      }
+    },
+    "Apparel_Duster/Alien_Moyo/Female": {
+      "preferredSourceBodyType": "Female",
+      "east": {
+        "shoulderWidth": 1.16,
+        "chestWidth": 1.08,
+        "waistWidth": 1.16,
+        "backDepth": 1.1
+      }
+    },
+    "Apparel_FlakJacket/Kurin_Race/Female": {
+      "south": {
+        "anchorDelta": 0.035
+      },
+      "east": {
+        "backDepth": 1.1
+      }
+    },
+    "Apparel_FlakJacket/Rabbie/Thin": {
+      "south": {
+        "neckWidth": 1.1
+      },
+      "east": {
+        "frontDepth": 1.2
+      },
+      "north": {
+        "neckWidth": 1.1
+      }
+    },
+    "Apparel_FlakJacket/Maru/Female": {
+      "south": {
+        "neckOffset": 0.012
+      }
+    },
+    "Apparel_FlakJacket/Yuran_Race/Thin": {
+      "south": {
+        "shoulderWidth": 0.94,
+        "neckOffset": 0.012
+      }
+    },
+    "Apparel_FlakJacket/HAR_Silkiera/Female": {
+      "south": {
+        "neckWidth": 1.1,
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_Parka/Kurin_Race/Female": {
+      "south": {
+        "anchorDelta": 0.035
+      },
+      "east": {
+        "waistWidth": 1.08,
+        "backDepth": 1.1
+      }
+    },
+    "Apparel_Parka/Maru/Female": {
+      "south": {
+        "neckOffset": 0.012
+      },
+      "east": {
+        "hemLength": 1.06
+      }
+    },
+    "Apparel_Parka/HAR_Silkiera/Female": {
+      "south": {
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "shoulderWidth": 1.08,
+        "chestWidth": 1.08,
+        "hipWidth": 1.1,
+        "neckOffset": -0.025,
+        "frontDepth": 1.1
+      }
+    },
+    "Apparel_Parka/Alien_Moyo/Female": {
+      "preferredSourceBodyType": "Female",
+      "east": {
+        "shoulderWidth": 1.16,
+        "chestWidth": 1.08,
+        "waistWidth": 1.08,
+        "frontDepth": 1.1,
+        "backDepth": 1.1
+      }
+    },
+    "Apparel_PowerArmor/Yuran_Race/Thin": {
+      "preferredSourceBodyType": "Female",
+      "south": {
+        "hemWidth": 0.96
+      }
+    },
+    "Apparel_PowerArmor/HAR_Silkiera/Female": {
+      "south": {
+        "hemWidth": 0.96
+      },
+      "east": {
+        "shoulderWidth": 1.08,
+        "waistWidth": 1.08
+      },
+      "north": {
+        "anchorDelta": -0.035
+      }
+    },
+    "Apparel_PowerArmor/Alien_Moyo/Female": {
+      "preferredSourceBodyType": "Female",
+      "south": {
+        "anchorDelta": -0.035
+      },
+      "east": {
+        "chestWidth": 1.08,
+        "backDepth": 1.1
+      }
+    },
+    "Apparel_BasicShirt/Alien_Epona/Female": {
+      "north": {
+        "waistWidth": 0.94,
+        "hipWidth": 0.96
+      }
+    },
+    "Apparel_BasicShirt/Alien_Cinder/Female": {
+      "south": {
+        "shoulderWidth": 0.94,
+        "anchorDelta": 0.035
+      },
+      "east": {
+        "anchorDelta": 0.035
+      },
+      "north": {
+        "anchorDelta": 0.035
+      }
+    },
+    "Apparel_BasicShirt/Wolfein_Race/Female": {
+      "north": {
+        "shoulderWidth": 0.94,
+        "chestWidth": 0.94,
+        "waistWidth": 0.94
+      }
+    },
+    "Apparel_BasicShirt/Ling_Race/Female": {
+      "south": {
+        "hemLength": 1.06
+      },
+      "east": {
+        "chestWidth": 1.08,
+        "anchorDelta": -0.035
+      },
+      "north": {
+        "shoulderWidth": 0.94,
+        "chestWidth": 0.94,
+        "hipWidth": 0.96
+      }
+    },
+    "Apparel_BasicShirt/LQY_SnowLeopard_Race/Female": {
+      "south": {
+        "shoulderWidth": 0.94,
+        "neckOffset": 0.012,
+        "hemLength": 1.06,
+        "anchorDelta": 0.035
+      },
+      "east": {
+        "neckOffset": 0.012,
+        "anchorDelta": 0.035
+      },
+      "north": {
+        "shoulderWidth": 0.94,
+        "chestWidth": 0.94,
+        "waistWidth": 0.94,
+        "neckOffset": -0.025
+      }
+    },
+    "Apparel_Duster/Alien_Epona/Female": {
+      "south": {
+        "shoulderWidth": 0.94,
+        "neckOffset": 0.012
+      },
+      "east": {
+        "neckOffset": 0.012,
+        "anchorDelta": 0.035
+      }
+    },
+    "Apparel_Duster/Alien_Cinder/Female": {
+      "east": {
+        "anchorDelta": 0.035
+      }
+    },
+    "Apparel_Duster/Cinderhorn_Race/Cinderhorn_Body": {
+      "east": {
+        "neckOffset": 0.012,
+        "backDepth": 1.1
+      }
+    },
+    "Apparel_Duster/Wolfein_Race/Female": {
+      "east": {
+        "neckOffset": 0.012,
+        "backDepth": 1.1
+      }
+    },
+    "Apparel_Duster/Ling_Race/Female": {
+      "south": {
+        "chestWidth": 0.94
+      },
+      "east": {
+        "neckOffset": 0.012
+      }
+    },
+    "Apparel_Duster/LQY_SnowLeopard_Race/Female": {
+      "south": {
+        "anchorDelta": 0.035
+      },
+      "east": {
+        "neckOffset": 0.012,
+        "anchorDelta": 0.035
+      },
+      "north": {
+        "neckOffset": -0.025
+      }
+    },
+    "Apparel_FlakJacket/Alien_Cinder/Female": {
+      "south": {
+        "anchorDelta": 0.035
+      }
+    },
+    "Apparel_FlakJacket/LQY_SnowLeopard_Race/Female": {
+      "south": {
+        "shoulderWidth": 0.94,
+        "neckOffset": 0.012,
+        "anchorDelta": 0.035
+      },
+      "north": {
+        "neckOffset": -0.025
+      }
+    },
+    "Apparel_Parka/Alien_Epona/Female": {
+      "south": {
+        "neckOffset": 0.012
+      },
+      "east": {
+        "neckOffset": 0.012,
+        "hemLength": 1.06,
+        "anchorDelta": 0.035
+      }
+    },
+    "Apparel_Parka/Alien_Cinder/Female": {
+      "south": {
+        "anchorDelta": 0.035
+      },
+      "east": {
+        "anchorDelta": 0.035
+      }
+    },
+    "Apparel_Parka/Cinderhorn_Race/Cinderhorn_Body": {
+      "east": {
+        "neckOffset": 0.012,
+        "backDepth": 1.1
+      }
+    },
+    "Apparel_Parka/Wolfein_Race/Female": {
+      "east": {
+        "hemWidth": 1.1,
+        "neckOffset": 0.012,
+        "backDepth": 1.1
+      }
+    },
+    "Apparel_Parka/LQY_SnowLeopard_Race/Female": {
+      "south": {
+        "anchorDelta": 0.035
+      },
+      "east": {
+        "neckOffset": 0.012,
+        "hemLength": 1.06,
+        "anchorDelta": 0.035
+      },
+      "north": {
+        "neckOffset": -0.025
+      }
+    },
+    "Apparel_PowerArmor/Alien_Epona/Female": {
+      "east": {
+        "neckOffset": 0.012,
+        "anchorDelta": 0.035
+      }
+    },
+    "Apparel_PowerArmor/Alien_Cinder/Female": {
+      "east": {
+        "anchorDelta": 0.035
+      }
+    },
+    "Apparel_PowerArmor/Cinderhorn_Race/Cinderhorn_Body": {
+      "east": {
+        "neckOffset": 0.012
+      }
+    },
+    "Apparel_PowerArmor/Wolfein_Race/Female": {
+      "east": {
+        "neckOffset": 0.012
+      }
+    },
+    "Apparel_PowerArmor/Ling_Race/Female": {
+      "south": {
+        "hemLength": 1.06
+      },
+      "east": {
+        "neckOffset": 0.012
+      }
+    },
+    "Apparel_PowerArmor/LQY_SnowLeopard_Race/Female": {
+      "south": {
+        "neckOffset": -0.025
+      },
+      "east": {
+        "neckOffset": 0.012,
+        "anchorDelta": 0.035
+      },
+      "north": {
+        "neckOffset": -0.025
       }
     }
   },

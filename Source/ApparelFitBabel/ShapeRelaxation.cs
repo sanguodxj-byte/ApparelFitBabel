@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using V = System.Numerics.Vector2;
 
-namespace UniversalApparelCrossFit;
+namespace ApparelFitBabel;
 
 // Bounded local/global ARAP on the rectangular lattice. Solve only on a mesh cache miss.
 // The fitted contour provides soft positional constraints. The rest shape allows a
@@ -37,7 +37,7 @@ internal static class ShapeRelaxation
             float sleeve = Math.Clamp((r-1)*2,0,1);
             float detail = r < .36f || f < .15f ? .22f : 0;
             rigidity[i] = flex*(.32f + .8f*free + .55f*sleeve + detail +
-                1.3f*stiffness + (garment.Kind == "armor" ? .45f : 0));
+                1.3f*stiffness);
         }
         // Uniform rest scale estimated from the torso, excluding transparent padding.
         int a = 6*cols+5, b = 20*cols+5;
@@ -92,7 +92,8 @@ internal static class ShapeRelaxation
                 candidate[i] = current[i] + V.UnitY * (h * Math.Clamp(local.HemArc,0,.04f)
                     * 1.6f * strength * x*x * falloff);
             }
-            if (Valid(current,candidate,rest,triangles,1)) current = candidate;
+            if (Valid(current,candidate,rest,triangles,1))
+                Array.Copy(candidate, current, n);
         }
         // Reuse the ARAP scratch buffers; the final rule applies even if an old
         // local override turns off ARAP. Zero deformation bypasses both stages.

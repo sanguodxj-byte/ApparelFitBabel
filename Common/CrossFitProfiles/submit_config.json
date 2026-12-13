@@ -1,4 +1,4 @@
 {
   "workerEndpoint": "https://har-crossfit-submit.orange-recipe-f022.workers.dev/submit",
-  "note": "Live Cloudflare Worker relay for UniversalApparelCrossFit community tuning submissions."
+  "note": "Live Cloudflare Worker relay for ApparelFitBabel community tuning submissions."
 }

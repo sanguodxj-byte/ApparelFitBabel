@@ -1,4 +1,4 @@
-# UniversalApparelCrossFit 社区参数上传中转服务部署指南（Cloudflare Worker）
+# ApparelFitBabel 社区参数上传中转服务部署指南（Cloudflare Worker）
 
 玩家在游戏内点击「一键上传至社区」时，模组会将增量 JSON POST 到你的 Cloudflare Worker，由 Worker 校验参数范围、限流后调用 GitHub API 自动创建 Issue（模组本体不包含任何密钥）。
 
@@ -6,7 +6,7 @@
 
 ### 1. 创建 GitHub Fine-Grained Token
 1. 打开 GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**。
-2. **Repository access**：仅选择 `UniversalApparelCrossFit` 这一个仓库。
+2. **Repository access**：仅选择 `ApparelFitBabel` 这一个仓库。
 3. **Repository permissions**：只勾选 **Issues → Read and write**（其余全部保持 No access）。
 4. 生成并复制 Token。
 
@@ -18,13 +18,13 @@
    npx wrangler secret put GITHUB_TOKEN
    npx wrangler deploy
    ```
-3. 部署成功后终端会输出类似 `https://universal-apparel-crossfit-submit.<你的子域>.workers.dev` 的地址。
+3. 部署成功后终端会输出类似 `https://apparel-fit-babel-submit.<你的子域>.workers.dev` 的地址。
 
 ### 3. 填入模组配置（无需重新编译 DLL）
 打开 `Common\CrossFitProfiles\submit_config.json`，将 `workerEndpoint` 改为：
 ```json
 {
-  "workerEndpoint": "https://universal-apparel-crossfit-submit.<你的子域>.workers.dev/submit"
+  "workerEndpoint": "https://apparel-fit-babel-submit.<你的子域>.workers.dev/submit"
 }
 ```
 随后同步到 Steam 工坊即可生效。

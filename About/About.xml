@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>Universal Apparel Cross-Fit</name>
+  <name>服装适配:巴别塔</name>
   <author>SANGUO</author>
-  <packageId>sanguo.universalapparelcrossfit</packageId>
+  <packageId>sanguo.apparelfitbabel</packageId>
   <supportedVersions>
     <li>1.6</li>
     <li>1.7</li>
@@ -23,5 +23,7 @@
     <li>brrainz.harmony</li>
     <li>erdelf.HumanoidAlienRaces</li>
   </loadAfter>
-  <description>Zero-texture runtime mesh vertex deformation framework enabling cross-race apparel fitting across all profiled Humanoid Alien Races (HAR) mods. Stores ONLY lightweight numeric silhouette parameters (~110 KB) and zero upstream textures.</description>
+  <description>服装适配:巴别塔 (Apparel Fit: Tower of Babel) —— 零贴图运行时网格顶点形变与社区共创适配框架，打通 RimWorld 1.6 / 1.7 下各 HAR 异种族之间的跨种族服装穿戴与版型贴合，支持游戏内微调并一键添砖上传至社区规则库。
+
+Zero-texture runtime mesh vertex deformation &amp; community co-tuning framework enabling cross-race apparel fitting across Humanoid Alien Races (HAR) mods.</description>
 </ModMetaData>

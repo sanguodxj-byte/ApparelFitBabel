@@ -5,10 +5,11 @@ using System.Text.Json;
 using RimWorld;
 using Verse;
 
-namespace UniversalApparelCrossFit
+namespace ApparelFitBabel
 {
     public sealed class DirSilhouette
     {
+        internal float SideArtDegrees { get; set; }
         public float YTop { get; set; }
         public float YBot { get; set; }
         public float[] Cx { get; set; } = Array.Empty<float>();
@@ -165,7 +166,7 @@ namespace UniversalApparelCrossFit
         public DirTuning East { get; set; }
         public DirTuning North { get; set; }
 
-        public void GetForRot(Rot4 rot, float defaultStrength, float defaultStiffness, out float offX, out float offY, out float scaleX, out float scaleY, out float strength, out float stiffness)
+        public void GetForRot(Rot4 rot, float defaultStrength, out float offX, out float offY, out float scaleX, out float scaleY, out float strength, out float stiffness)
         {
             DirTuning d = rot == Rot4.North ? North : (rot == Rot4.East || rot == Rot4.West ? East : South);
             offX = d?.OffsetX ?? OffsetX;
@@ -173,7 +174,7 @@ namespace UniversalApparelCrossFit
             scaleX = d?.ScaleX ?? ScaleX;
             scaleY = d?.ScaleY ?? ScaleY;
             strength = d?.Strength ?? Strength ?? defaultStrength;
-            stiffness = d?.Stiffness ?? Stiffness ?? defaultStiffness;
+            stiffness = d?.Stiffness ?? Stiffness ?? 0f;
         }
     }
 
@@ -205,20 +206,16 @@ namespace UniversalApparelCrossFit
         public static readonly Dictionary<string, ApparelTuningNode> ApparelTunings = new(StringComparer.OrdinalIgnoreCase);
         public static readonly Dictionary<string, RaceTuningNode> UserRaceTunings = new(StringComparer.OrdinalIgnoreCase);
         public static readonly Dictionary<string, ApparelTuningNode> UserApparelTunings = new(StringComparer.OrdinalIgnoreCase);
-        public static int UserTuningRevision { get; private set; }
-
         public static bool Loaded { get; private set; }
         public static string LoadedPath { get; private set; } = "";
 
-        public static void Load(string modRootDir) => Load(modRootDir, false);
-
-        public static void Load(string modRootDir, bool offline)
+        public static void Load(string modRootDir)
         {
             Loaded = false;
             try { FitRules.Load(modRootDir); }
-            catch (Exception ex) when (!offline)
+            catch (Exception ex)
             {
-                Log.Warning($"[UniversalApparelCrossFit] Agent rules disabled: {ex.Message}");
+                Log.Warning($"[ApparelFitBabel] Agent rules disabled: {ex.Message}");
             }
             Races.Clear();
             ApparelOwner.Clear();
@@ -231,7 +228,7 @@ namespace UniversalApparelCrossFit
             LoadedPath = jsonPath;
             if (!File.Exists(jsonPath))
             {
-                Log.Warning($"[UniversalApparelCrossFit] Profile DB not found at {jsonPath}");
+                Log.Warning($"[ApparelFitBabel] Profile DB not found at {jsonPath}");
                 return;
             }
 
@@ -302,6 +299,10 @@ namespace UniversalApparelCrossFit
                                 };
                                 if (btsil.South != null)
                                 {
+                                    if (btsil.East != null &&
+                                        FitRules.Current.SourceSideDegrees?.TryGetValue(rp.DefName, out float degrees) == true &&
+                                        float.IsFinite(degrees) && Math.Abs(degrees) <= 30f)
+                                        btsil.East.SideArtDegrees = degrees;
                                     btsil.ComputeWaistAnchor();
                                     rp.Profiles[btProp.Name] = btsil;
                                 }
@@ -315,12 +316,11 @@ namespace UniversalApparelCrossFit
 
                 LoadTuningOverrides(Path.Combine(modRootDir, "Common", "CrossFitProfiles", "tuning_overrides.json"));
                 Loaded = true;
-                if (!offline) Log.Message($"[UniversalApparelCrossFit] Loaded static zero-texture DB: {Races.Count} races, {ApparelOwner.Count} apparel mappings ({SkipDeformApparel.Count} non-torso skip), {RaceTunings.Count} race nodes, {ApparelTunings.Count} apparel nodes.");
+                Log.Message($"[ApparelFitBabel] Loaded static zero-texture DB: {Races.Count} races, {ApparelOwner.Count} apparel mappings ({SkipDeformApparel.Count} non-torso skip), {RaceTunings.Count} race nodes, {ApparelTunings.Count} apparel nodes.");
             }
             catch (Exception ex)
             {
-                if (offline) throw;
-                Log.Error($"[UniversalApparelCrossFit] Failed to load profile DB: {ex}");
+                Log.Error($"[ApparelFitBabel] Failed to load profile DB: {ex}");
             }
         }
 
@@ -348,7 +348,7 @@ namespace UniversalApparelCrossFit
             }
             catch (Exception ex)
             {
-                Log.Warning($"[UniversalApparelCrossFit] Failed to parse tuning_overrides.json: {ex.Message}");
+                Log.Warning($"[ApparelFitBabel] Failed to parse tuning_overrides.json: {ex.Message}");
             }
         }
 
@@ -415,53 +415,43 @@ namespace UniversalApparelCrossFit
         {
             UserRaceTunings.Clear();
             UserApparelTunings.Clear();
-            UserTuningRevision++;
 
             if (entries == null) return;
-            for (int i = 0; i < entries.Count; i++)
-            {
-                var e = entries[i];
-                if (e == null || e.IsNeutral) continue;
-                TuningOverride rt = e.ToRuntimeTuning();
+            foreach (var entry in entries)
+                if (entry != null && !entry.IsNeutral) UpdateUserTuning(entry);
+        }
 
-                if (string.IsNullOrEmpty(e.ApparelDefName))
+        internal static void UpdateUserTuning(UserTuningEntry entry, bool remove = false)
+        {
+            string race = entry.TargetRaceDefName;
+            string apparel = entry.ApparelDefName;
+            string body = entry.BodyTypeDefName;
+            TuningOverride value = remove || entry.IsNeutral ? null : entry.ToRuntimeTuning();
+            var races = UserRaceTunings;
+            if (!string.IsNullOrEmpty(apparel))
+            {
+                if (!UserApparelTunings.TryGetValue(apparel, out var app))
                 {
-                    if (string.IsNullOrEmpty(e.TargetRaceDefName)) continue;
-                    if (!UserRaceTunings.TryGetValue(e.TargetRaceDefName, out var rNode))
-                    {
-                        rNode = new RaceTuningNode();
-                        UserRaceTunings[e.TargetRaceDefName] = rNode;
-                    }
-                    if (string.IsNullOrEmpty(e.BodyTypeDefName))
-                        rNode.Default = rt;
-                    else
-                        rNode.BodyTypes[e.BodyTypeDefName] = rt;
+                    if (value == null) return;
+                    UserApparelTunings[apparel] = app = new ApparelTuningNode();
                 }
-                else
+                if (string.IsNullOrEmpty(race))
                 {
-                    if (!UserApparelTunings.TryGetValue(e.ApparelDefName, out var aNode))
-                    {
-                        aNode = new ApparelTuningNode();
-                        UserApparelTunings[e.ApparelDefName] = aNode;
-                    }
-                    if (string.IsNullOrEmpty(e.TargetRaceDefName))
-                    {
-                        aNode.Default = rt;
-                    }
-                    else
-                    {
-                        if (!aNode.ByTargetRace.TryGetValue(e.TargetRaceDefName, out var trNode))
-                        {
-                            trNode = new RaceTuningNode();
-                            aNode.ByTargetRace[e.TargetRaceDefName] = trNode;
-                        }
-                        if (string.IsNullOrEmpty(e.BodyTypeDefName))
-                            trNode.Default = rt;
-                        else
-                            trNode.BodyTypes[e.BodyTypeDefName] = rt;
-                    }
+                    app.Default = value;
+                    return;
                 }
+                races = app.ByTargetRace;
             }
+            if (string.IsNullOrEmpty(race)) return;
+            if (!races.TryGetValue(race, out var node))
+            {
+                if (value == null) return;
+                races[race] = node = new RaceTuningNode();
+            }
+            if (string.IsNullOrEmpty(body)) node.Default = value;
+            else if (value == null) node.BodyTypes.Remove(body);
+            else node.BodyTypes[body] = value;
+            if (node.Default == null && node.BodyTypes.Count == 0) races.Remove(race);
         }
 
         public static bool ShouldSkipApparelDeform(ThingDef apparelDef)
@@ -488,97 +478,22 @@ namespace UniversalApparelCrossFit
             return false;
         }
 
-        /// <summary>
-        /// Returns silhouette-preservation stiffness [0..1] for heavy armor and child apparel so rigid
-        /// plates, mech frames, and child outfits preserve their original prototype rather than being
-        /// over-squeezed onto slender silhouettes.
-        /// </summary>
-        public static float ResolveDefaultStiffness(ThingDef apparelDef, Pawn pawn)
+        internal static string UserKey(UserTuningEntry entry)
         {
-            if (apparelDef?.apparel == null) return 0f;
-
-            bool isChildWearer = pawn?.story?.bodyType == BodyTypeDefOf.Child;
-            bool isChildOnlyApparel = !apparelDef.apparel.developmentalStageFilter.Has(DevelopmentalStage.Adult)
-                && apparelDef.apparel.developmentalStageFilter.Has(DevelopmentalStage.Child);
-            if (isChildWearer || isChildOnlyApparel)
-                return 0.62f;
-
-            float sharp = 0f;
-            float blunt = 0f;
-            try
-            {
-                sharp = apparelDef.GetStatValueAbstract(StatDefOf.ArmorRating_Sharp);
-                blunt = apparelDef.GetStatValueAbstract(StatDefOf.ArmorRating_Blunt);
-            }
-            catch { }
-
-            string dn = apparelDef.defName ?? string.Empty;
-            var tags = apparelDef.apparel.tags;
-            bool hasUltraTag = ContainsAnyIgnoreCase(dn, "Cataphract", "Bulgasal", "Myeongil", "Exosuit", "SiegeArmor", "HeavyPower", "MechArmor", "PowerArmorHeavy");
-            bool hasHeavyTag = ContainsAnyIgnoreCase(dn, "PowerArmor", "Marine", "Recon", "Plate", "Carapace", "Powered", "HeavyArmor");
-            bool hasArmorWord = ContainsAnyIgnoreCase(dn, "Armor", "Armour");
-
-            if (tags != null)
-            {
-                for (int i = 0; i < tags.Count; i++)
-                {
-                    string t = tags[i];
-                    if (string.IsNullOrEmpty(t)) continue;
-                    if (ContainsAnyIgnoreCase(t, "Cataphract", "Mech", "Siege"))
-                        hasUltraTag = true;
-                    if (ContainsAnyIgnoreCase(t, "SpacerMilitary", "PrestigeCombatGear", "RoyalCombatGear", "PowerArmor", "HeavyArmor", "EVA"))
-                        hasHeavyTag = true;
-                }
-            }
-
-            if (sharp >= 1.0f || (hasUltraTag && sharp >= 0.55f))
-                return 0.70f;
-
-            if (sharp >= 0.72f || blunt >= 0.45f || (hasHeavyTag && sharp >= 0.35f) || (hasArmorWord && sharp >= 0.45f))
-                return 0.58f;
-
-            return 0f;
+            string race = entry.TargetRaceDefName;
+            string apparel = entry.ApparelDefName;
+            string key = string.IsNullOrEmpty(apparel) ? $"race:{race}" :
+                string.IsNullOrEmpty(race) ? $"app:{apparel}" : $"app:{apparel}/{race}";
+            if (!string.IsNullOrEmpty(race) && !string.IsNullOrEmpty(entry.BodyTypeDefName))
+                key += "/" + entry.BodyTypeDefName;
+            return $"u:{key}";
         }
 
-        private static bool ContainsAnyIgnoreCase(string text, params string[] needles)
-        {
-            if (string.IsNullOrEmpty(text)) return false;
-            for (int i = 0; i < needles.Length; i++)
-            {
-                if (text.IndexOf(needles[i], StringComparison.OrdinalIgnoreCase) >= 0)
-                    return true;
-            }
-            return false;
-        }
-
-        public static bool HasExplicitTargetRaceTuning(string apparelDefName, string dstRace)
-        {
-            if (string.IsNullOrEmpty(dstRace)) return false;
-
-            if (!string.IsNullOrEmpty(apparelDefName))
-            {
-                if (UserApparelTunings.TryGetValue(apparelDefName, out var uApp) && uApp.ByTargetRace.ContainsKey(dstRace))
-                    return true;
-                if (ApparelTunings.TryGetValue(apparelDefName, out var bApp) && bApp.ByTargetRace.ContainsKey(dstRace))
-                    return true;
-            }
-
-            return UserRaceTunings.ContainsKey(dstRace);
-        }
-
-        /// <summary>
-        /// Hierarchical priority (User overrides take priority over built-in tuning_overrides.json):
-        /// 1. apparel[apparelDef].byTargetRace[dstRace].bodyTypes[dstBt]
-        /// 2. apparel[apparelDef].byTargetRace[dstRace].default
-        /// 3. apparel[apparelDef].default (skipped when srcRace == dstRace so native wearers are never corrupted)
-        /// 4. races[dstRace].bodyTypes[dstBt]
-        /// 5. races[dstRace].default
-        /// </summary>
         public static TuningOverride ResolveTuning(
             string apparelDefName,
             string dstRace, string dstBt,
             out string matchedKey,
-            string srcRace = null)
+            string srcRace = null, string requestedBody = null)
         {
             bool isNativeRace = !string.IsNullOrEmpty(srcRace)
                 && !string.IsNullOrEmpty(dstRace)
@@ -586,11 +501,11 @@ namespace UniversalApparelCrossFit
 
             TuningOverride userMatch = ResolveFromMaps(
                 UserApparelTunings, UserRaceTunings,
-                $"u{UserTuningRevision}:",
+                "u:",
                 apparelDefName, dstRace, dstBt,
                 allowUnscopedApparelDefault: !isNativeRace,
                 allowRaceFallback: true,
-                out matchedKey);
+                out matchedKey, requestedBody);
             if (userMatch != null)
             {
                 return userMatch;
@@ -602,21 +517,7 @@ namespace UniversalApparelCrossFit
                 apparelDefName, dstRace, dstBt,
                 allowUnscopedApparelDefault: !isNativeRace,
                 allowRaceFallback: !isNativeRace,
-                out matchedKey);
-        }
-
-        public static TuningOverride ResolveBuiltInTuning(
-            string apparelDefName,
-            string dstRace, string dstBt,
-            out string matchedKey)
-        {
-            return ResolveFromMaps(
-                ApparelTunings, RaceTunings,
-                string.Empty,
-                apparelDefName, dstRace, dstBt,
-                allowUnscopedApparelDefault: true,
-                allowRaceFallback: true,
-                out matchedKey);
+                out matchedKey, requestedBody);
         }
 
         private static TuningOverride ResolveFromMaps(
@@ -627,12 +528,18 @@ namespace UniversalApparelCrossFit
             string dstRace, string dstBt,
             bool allowUnscopedApparelDefault,
             bool allowRaceFallback,
-            out string matchedKey)
+            out string matchedKey, string requestedBody = null)
         {
             if (!string.IsNullOrEmpty(apparelDefName) && appMap.TryGetValue(apparelDefName, out var appNode))
             {
                 if (!string.IsNullOrEmpty(dstRace) && appNode.ByTargetRace.TryGetValue(dstRace, out var trNode))
                 {
+                    if (!string.IsNullOrEmpty(requestedBody) && requestedBody != dstBt &&
+                        trNode.BodyTypes.TryGetValue(requestedBody, out var exact))
+                    {
+                        matchedKey = $"{keyPrefix}app:{apparelDefName}/{dstRace}/{requestedBody}";
+                        return exact;
+                    }
                     if (!string.IsNullOrEmpty(dstBt) && trNode.BodyTypes.TryGetValue(dstBt, out var trBt))
                     {
                         matchedKey = $"{keyPrefix}app:{apparelDefName}/{dstRace}/{dstBt}";
@@ -653,6 +560,12 @@ namespace UniversalApparelCrossFit
 
             if (allowRaceFallback && !string.IsNullOrEmpty(dstRace) && raceMap.TryGetValue(dstRace, out var raceNode))
             {
+                if (!string.IsNullOrEmpty(requestedBody) && requestedBody != dstBt &&
+                    raceNode.BodyTypes.TryGetValue(requestedBody, out var exact))
+                {
+                    matchedKey = $"{keyPrefix}race:{dstRace}/{requestedBody}";
+                    return exact;
+                }
                 if (!string.IsNullOrEmpty(dstBt) && raceNode.BodyTypes.TryGetValue(dstBt, out var rBt))
                 {
                     matchedKey = $"{keyPrefix}race:{dstRace}/{dstBt}";

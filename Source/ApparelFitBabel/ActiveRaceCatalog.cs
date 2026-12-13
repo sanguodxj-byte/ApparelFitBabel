@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using RimWorld;
 using Verse;
 
-namespace UniversalApparelCrossFit
+namespace ApparelFitBabel
 {
     public sealed class LoadedRaceEntry
     {

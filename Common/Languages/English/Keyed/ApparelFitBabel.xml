@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HACF_Category>Universal Apparel Cross-Fit</HACF_Category>
+  <HACF_Category>Apparel Fit: Tower of Babel</HACF_Category>
   <HACF_EnableMeshDeformation>Enable Runtime Mesh Vertex Deformation</HACF_EnableMeshDeformation>
   <HACF_EnableMeshDeformation_Desc>Master switch for runtime apparel mesh deformation. When disabled, all pawns render with vanilla apparel meshes.</HACF_EnableMeshDeformation_Desc>
   <HACF_UnlockCrossRaceWearing>Unlock Cross-Race Apparel Restrictions (HAR CanWear)</HACF_UnlockCrossRaceWearing>
@@ -34,7 +34,7 @@
 
   <HACF_OpenTuningWorkbench>Tuning &amp; Community Upload</HACF_OpenTuningWorkbench>
   <HACF_OpenTuningWorkbench_Desc>Open the live parameter tuning workbench to fine-tune offsets/scales per race, body type, or apparel and upload parameters to GitHub.</HACF_OpenTuningWorkbench_Desc>
-  <HACF_Tune_Title>Universal Apparel Cross-Fit - Tuning &amp; Community Upload</HACF_Tune_Title>
+  <HACF_Tune_Title>Apparel Fit: Tower of Babel - Tuning &amp; Community Upload</HACF_Tune_Title>
   <HACF_Tune_PickPawn>Pick Selected Pawn</HACF_Tune_PickPawn>
   <HACF_Tune_Race>Target Race</HACF_Tune_Race>
   <HACF_Tune_BodyType>Body Type</HACF_Tune_BodyType>

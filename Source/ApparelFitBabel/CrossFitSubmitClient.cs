@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Verse;
 
-namespace UniversalApparelCrossFit
+namespace ApparelFitBabel
 {
     public sealed class SubmitResult
     {
@@ -53,7 +53,7 @@ namespace UniversalApparelCrossFit
             }
             catch (Exception ex)
             {
-                Log.Warning($"[UniversalApparelCrossFit] Failed to read submit_config.json: {ex.Message}");
+                Log.Warning($"[ApparelFitBabel] Failed to read submit_config.json: {ex.Message}");
             }
         }
 
@@ -82,7 +82,7 @@ namespace UniversalApparelCrossFit
                     {
                         Content = new StringContent(payloadJson, Encoding.UTF8, "application/json")
                     };
-                    req.Headers.TryAddWithoutValidation("User-Agent", "UniversalApparelCrossFit-RimWorld/1.7");
+                    req.Headers.TryAddWithoutValidation("User-Agent", "ApparelFitBabel-RimWorld/1.7");
 
                     using HttpResponseMessage resp = await Client.SendAsync(req).ConfigureAwait(false);
                     string body = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
