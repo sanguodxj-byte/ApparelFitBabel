@@ -11,7 +11,7 @@
   <HACF_DeformStrength>形变适配强度</HACF_DeformStrength>
   <HACF_DeformStrength_Desc>控制服装网格顶点从源种族轮廓向目标种族轮廓形变的比例。</HACF_DeformStrength_Desc>
   <HACF_ResetDefaults>恢复默认设置</HACF_ResetDefaults>
-  <HACF_RuntimeStats>已载入种族配置：{0}  ·  已映射服装：{1}  ·  当前缓存网格对：{2}</HACF_RuntimeStats>
+  <HACF_RuntimeStats>已载入种族轮廓：{0}  ·  已映射服装包：{1}  ·  当前缓存网格对：{2}</HACF_RuntimeStats>
 
   <HACF_RaceListHeader>已加载种族（共 {0} · 已适配 {1} · 已开启限制 {2}）</HACF_RaceListHeader>
   <HACF_RaceListHint>默认全解锁，右侧按钮可针对单个种族开启限制</HACF_RaceListHint>
@@ -32,15 +32,29 @@
 
   <HACF_RaceRowTip>{0}（{1}）\n来源模组：{2}\n支持体型：{3}\n点击行开关该种族的网格形变适配；点击右侧按钮可单独开启或关闭该种族的服装穿戴限制。</HACF_RaceRowTip>
 
-  <HACF_OpenTuningWorkbench>微调与社区上传工作台</HACF_OpenTuningWorkbench>
-  <HACF_OpenTuningWorkbench_Desc>打开实时参数微调工作台，按种族、体型或单件服装微调偏移/缩放并支持一键上传至社区仓库。</HACF_OpenTuningWorkbench_Desc>
-  <HACF_Tune_Title>服装适配:巴别塔 · 微调与社区上传工作台</HACF_Tune_Title>
+  <HACF_OpenTuningWorkbench>制作与社区上传</HACF_OpenTuningWorkbench>
+  <HACF_OpenTuningWorkbench_Desc>打开独立的制作与社区上传工作台（与日常游玩运行时完全分离）：可录入新种族体型轮廓、绑定服装包，或按「服装优先 → 逐步回退」层级微调并一键上传至 GitHub。</HACF_OpenTuningWorkbench_Desc>
+  <HACF_Tune_Title>服装适配:巴别塔 · 制作与社区上传工作台</HACF_Tune_Title>
   <HACF_Tune_PickPawn>拾取选中角色</HACF_Tune_PickPawn>
-  <HACF_Tune_Race>目标种族</HACF_Tune_Race>
-  <HACF_Tune_BodyType>体型</HACF_Tune_BodyType>
-  <HACF_Tune_Apparel>服装范围</HACF_Tune_Apparel>
-  <HACF_Tune_AllBodyTypes>（全体型 / 种族默认）</HACF_Tune_AllBodyTypes>
-  <HACF_Tune_AllApparel>（全部服装 / 种族级）</HACF_Tune_AllApparel>
+  <HACF_Tune_Apparel>1. 服装</HACF_Tune_Apparel>
+  <HACF_Tune_Race>2. 种族</HACF_Tune_Race>
+  <HACF_Tune_BodyType>3. 体型</HACF_Tune_BodyType>
+  <HACF_Tune_AllApparel>（全部服装 / 种族级回退）</HACF_Tune_AllApparel>
+  <HACF_Tune_AllRaces>（全部目标种族 / 服装全局默认）</HACF_Tune_AllRaces>
+  <HACF_Tune_AllBodyTypes>（全体型 / 默认回退）</HACF_Tune_AllBodyTypes>
+  <HACF_Tune_Tier1>优先匹配 [1/5]：单件服装 × 目标种族 × 具体体型</HACF_Tune_Tier1>
+  <HACF_Tune_Tier2>逐步回退 [2/5]：单件服装 × 目标种族默认</HACF_Tune_Tier2>
+  <HACF_Tune_Tier3>逐步回退 [3/5]：单件服装全局默认（跨种族通用）</HACF_Tune_Tier3>
+  <HACF_Tune_Tier4>逐步回退 [4/5]：目标种族 × 具体体型通用</HACF_Tune_Tier4>
+  <HACF_Tune_Tier5>逐步回退 [5/5]：目标种族全局默认</HACF_Tune_Tier5>
+  <HACF_Tune_AuthorApparelBtn>录入服装包</HACF_Tune_AuthorApparelBtn>
+  <HACF_Tune_AuthorApparelTip>按「1 模组包 → 1 源种族」绑定该服装模组包，并提取该件服装的版型与下摆切分数值供上传配对。</HACF_Tune_AuthorApparelTip>
+  <HACF_Tune_AuthorAppAutoOpt>自动绑定模组包 → {0}（推荐）</HACF_Tune_AuthorAppAutoOpt>
+  <HACF_Tune_AuthorRaceBtn>提取种族</HACF_Tune_AuthorRaceBtn>
+  <HACF_Tune_ReAuthorRaceBtn>重提轮廓</HACF_Tune_ReAuthorRaceBtn>
+  <HACF_Tune_AuthorRaceTip>为该种族提取三向数值体型轮廓（自动剥离烘焙尾巴，零贴图导出），上传入库后即可与所有服装自动配对。</HACF_Tune_AuthorRaceTip>
+  <HACF_Tune_AuthoredRaceOk>已制作种族 {0} 的轮廓（共 {1} 个体型）。</HACF_Tune_AuthoredRaceOk>
+  <HACF_Tune_AuthoredAppOk>已录入：{0}</HACF_Tune_AuthoredAppOk>
   <HACF_Tune_TabGlobal>全局默认</HACF_Tune_TabGlobal>
   <HACF_Tune_TabSouth>正面(南)</HACF_Tune_TabSouth>
   <HACF_Tune_TabEast>侧面(东/西)</HACF_Tune_TabEast>
@@ -52,27 +66,29 @@
   <HACF_Tune_OverrideStrength>单独覆盖形变强度</HACF_Tune_OverrideStrength>
   <HACF_Tune_Strength>形变强度</HACF_Tune_Strength>
   <HACF_Tune_EnableDirOverride>启用该朝向独立覆盖</HACF_Tune_EnableDirOverride>
-  <HACF_Tune_SavedListHeader>已修改的自定义规则（{0}）</HACF_Tune_SavedListHeader>
-  <HACF_Tune_NoRulesYet>拖动左侧任意滑块即可实时生效并记录微调规则。</HACF_Tune_NoRulesYet>
+  <HACF_Tune_SavedListHeader>已修改的参数规则（{0}）</HACF_Tune_SavedListHeader>
+  <HACF_Tune_NoRulesYet>按「1.服装 → 2.种族 → 3.体型」选择层级拖动滑块，或点击右侧按钮录入新种族/服装包。</HACF_Tune_NoRulesYet>
+  <HACF_Tune_AuthoredBricksReadyHint>已制作 {0} 项新种族/服装包数据，可在下方一键上传，也可继续微调参数。</HACF_Tune_AuthoredBricksReadyHint>
+  <HACF_Tune_IncludeAuthoredBricks>附带上传新制作的种族与服装包轮廓（{0} 项）</HACF_Tune_IncludeAuthoredBricks>
   <HACF_Tune_SubmitterLabel>署名称呼（可选）</HACF_Tune_SubmitterLabel>
-  <HACF_Tune_NoteLabel>微调说明（可选）</HACF_Tune_NoteLabel>
+  <HACF_Tune_NoteLabel>制作说明（可选）</HACF_Tune_NoteLabel>
   <HACF_Tune_OpenIssue>查看</HACF_Tune_OpenIssue>
   <HACF_Tune_EndpointHint>上传接口尚未配置（submit_config.json），本地复制与导出 JSON 已可直接使用。</HACF_Tune_EndpointHint>
   <HACF_Tune_ResetCurrent>恢复当前默认</HACF_Tune_ResetCurrent>
-  <HACF_Tune_ResetDone>已将当前目标恢复为默认配置。</HACF_Tune_ResetDone>
+  <HACF_Tune_ResetDone>已将当前层级恢复为上级回退默认配置。</HACF_Tune_ResetDone>
   <HACF_Tune_CopyJson>复制 JSON</HACF_Tune_CopyJson>
   <HACF_Tune_ExportFile>导出 JSON</HACF_Tune_ExportFile>
   <HACF_Tune_UploadCommunity>一键上传至社区</HACF_Tune_UploadCommunity>
   <HACF_Tune_Uploading>正在上传至社区...</HACF_Tune_Uploading>
-  <HACF_Tune_NothingToExport>当前还没有任何已修改的微调参数。</HACF_Tune_NothingToExport>
-  <HACF_Tune_UploadLeafOnly>社区上传仅接受「单种族 + 单体型 + 单件服装」的细粒度规则，请先选择具体的目标种族、体型与服装。</HACF_Tune_UploadLeafOnly>
-  <HACF_Tune_CopiedJson>已复制 {0} 条微调规则 JSON 到剪贴板。</HACF_Tune_CopiedJson>
+  <HACF_Tune_NothingToExport>当前还没有已修改的参数或新制作的种族/服装轮廓。</HACF_Tune_NothingToExport>
+  <HACF_Tune_NothingUploadable>请先制作新种族/服装包轮廓，或调整参数规则（原版人类全局基础种族项除外）后再上传。</HACF_Tune_NothingUploadable>
+  <HACF_Tune_CopiedJson>已复制 {0} 项配置 JSON 到剪贴板。</HACF_Tune_CopiedJson>
   <HACF_Tune_ExportedFile>已导出 JSON 至：{0}</HACF_Tune_ExportedFile>
   <HACF_Tune_UploadSuccessIssue>上传成功！已创建 GitHub Issue #{0}</HACF_Tune_UploadSuccessIssue>
   <HACF_Tune_UploadSuccess>上传成功！感谢你的社区参数贡献。</HACF_Tune_UploadSuccess>
   <HACF_Tune_UploadNotConfigured>上传接口尚未配置，已自动将参数 JSON 复制到剪贴板。</HACF_Tune_UploadNotConfigured>
   <HACF_Tune_UploadFailed>上传失败：{0}</HACF_Tune_UploadFailed>
   <HACF_Tune_NoPawnSelected>当前未选中任何类人殖民者。</HACF_Tune_NoPawnSelected>
-  <HACF_Tune_RaceNotProfiled>当前选中角色的种族（{0}）暂无适配轮廓数据。</HACF_Tune_RaceNotProfiled>
+  <HACF_Tune_RaceNotProfiledHint>已拾取 {0}（{1}）。点击「2. 种族」右侧的「提取种族」即可制作该种族体型轮廓。</HACF_Tune_RaceNotProfiledHint>
   <HACF_Tune_PickedPawn>已拾取角色 {0}（{1} / {2}）</HACF_Tune_PickedPawn>
 </LanguageData>

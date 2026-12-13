@@ -47,6 +47,8 @@ namespace ApparelFitBabel
                 tuneScaleX = Mathf.Clamp(tuneScaleX, 0.5f, 1.8f);
                 tuneScaleY = Mathf.Clamp(tuneScaleY, 0.5f, 1.8f);
             }
+            if (local == null && garment != null && garment.PelvisEnd < 1f && src.HasLegs && !dst.HasLegs)
+                local = new RegionFit { PelvisEnd = garment.PelvisEnd, HemArc = garment.HemArc };
             local ??= FitRules.Neutral;
             strength = Mathf.Clamp01(strength);
             stiffness = Mathf.Clamp01(stiffness);
@@ -67,12 +69,7 @@ namespace ApparelFitBabel
 
             var verts = new Vector3[vertCount];
             var uvs = new Vector2[vertCount];
-            // UV boundaries follow the art, not the destination texture rectangle.
-            // Long continuous coats keep their hems, detached boots can stop at a verified gap.
             float cut = legToBean ? garment.Cut(sourceType, rot) : 1f;
-            // A reviewed seam may also lie just below the hip (e.g. the gap above
-            // a separate boot). Retain the full printed hem instead of squeezing
-            // everything below the hip into the last few rows of a legless body.
             if (legToBean && local.PelvisEnd != 1)
                 cut = Math.Min(cut, src.YTop + src.Height * Math.Clamp(local.PelvisEnd,.75f,1.4f));
             float maxSrcTorsoFrac = Mathf.Clamp((cut-src.YTop)/src.Height, .75f, 1f);
@@ -80,7 +77,6 @@ namespace ApparelFitBabel
             src.Sample(.29f, out float center, out float radius);
             float half = Mathf.Clamp(radius * 1.45f, .145f, .345f);
             center = Mathf.Clamp(center, half + .07f, .93f - half);
-            // Spend 14 of the 20 columns on the body. Guard bands need only 3 each.
             float Column(int i) => i < 3 ? (center-half)*i/3 :
                 i > 17 ? Mathf.Lerp(center+half, 1, (i-17)/3f) :
                 center + half*((i-10)/7f);
@@ -89,8 +85,6 @@ namespace ApparelFitBabel
             float Row(int i) => i < 5 ? Mathf.Lerp(1-vMin, bottom, i/5f) :
                 i > 21 ? top*(24-i)/3f : Mathf.Lerp(bottom,top,(i-5)/16f);
 
-            // Precompute strictly monotonic vertical mapping yRow[0..GridY] (top=0 -> bottom=1)
-            // Note: iy=0 is bottom (v=vMin), iy=GridY is top (v=1, yImg=0)
             var vRow = new float[vyCount];
             var yRow = new float[vyCount];
             var fracRow = new float[vyCount];
@@ -152,13 +146,10 @@ namespace ApparelFitBabel
                 yImgDst += upper * Mathf.Clamp(local.NeckOffset, -.08f, .08f)
                     + hem * dst.Height * (Mathf.Clamp(local.HemLength,.65f,1.45f)-1f);
                 yImgDst = dstCenterY + (yImgDst - dstCenterY) * tuneScaleY + tuneOffY;
-                // Keeping the bottom vertex fixed at 1 stretches the last printed texels up to 7x.
-                // The mesh can move independently of its UVs, including past the original quad.
                 yRow[iy] = Mathf.Lerp(yImgSrc, yImgDst, strength);
             }
             EnforceMonotonicDescending(yRow, -.45f, 1.45f, .001f);
 
-            // Precompute average torso width ratio for uniform rigid expansion when stiffness > 0
             float avgRawScaleX = tuneScaleX;
             if (stiffness > 0.001f)
             {
@@ -175,7 +166,6 @@ namespace ApparelFitBabel
                 if (countScale > 0) avgRawScaleX = sumScale / countScale;
             }
 
-            // Reference half-widths & torso core endpoints (decoupling spine/back from front bust in East/West)
             src.Sample(0.28f, out _, out float srcUpperRefHw);
             dst.Sample(0.75f, out _, out float dstHipRefHw);
             src.Sample(0.12f, out float srcCoreTop, out _);
@@ -228,8 +218,6 @@ namespace ApparelFitBabel
                     effSrcHw = Mathf.Max(srcHw, Mathf.Lerp(srcUpperRefHw * 0.76f, srcHw, neckT));
                 }
 
-                // Vanilla 128x128 garments sit ~0.008 inside Human Body's thick black outline;
-                // add a subtle cloth clearance margin when expanding onto a wider/curvier target.
                 float drape = garment.Loose ? SmoothStep01((frac - srcWaistFrac)/.42f) : 0;
                 if (legToBean && cut == 1)
                     drape = Math.Max(drape, SmoothStep01((frac-.79f)/.21f));
@@ -237,7 +225,6 @@ namespace ApparelFitBabel
                 {
                     src.Sample(.74f, out float sx, out float sw);
                     dst.Sample(.74f, out float dx, out float dw);
-                    // Use a stable hip reference below the waist. Ankle width is not skirt width.
                     effSrcHw = Mathf.Lerp(effSrcHw, sw, drape);
                     dstHw = Mathf.Lerp(dstHw, dw, drape);
                     srcCx = Mathf.Lerp(srcCx, sx, drape);
@@ -280,8 +267,6 @@ namespace ApparelFitBabel
                 rowBandFade[iy] = bandFade;
             }
 
-            // In East/West side view, garments drawn for a busty source race naturally drape downward
-            // from the front bust peak rather than vacuum-sealing into the concave underbust skin crease.
             if (isSide)
             {
                 for (int iy = vyCount - 2; iy >= 0; iy--)
@@ -296,8 +281,6 @@ namespace ApparelFitBabel
                 }
             }
 
-            // Light 1-pass smoothing on source edges preserves concave waist minima while removing 1px jitter;
-            // envelope-guarded smoothing on target edges prevents shaving inward below convex shoulders/busts.
             SmoothVerticalRows(rowSrcLeft, passes: 1);
             SmoothVerticalRows(rowSrcCore, passes: 3);
             SmoothVerticalRows(rowSrcRight, passes: 1);
@@ -369,8 +352,6 @@ namespace ApparelFitBabel
 
                     float plateauRadius = Math.Max(0.030f, sideSpan * 1.05f);
                     float transW = Math.Max(0.030f, plateauRadius * 0.43f);
-                    // When expanding (scaleX >= 1), damp outer sleeves/cloaks to prevent bell-ballooning;
-                    // when shrinking (scaleX < 1), shrink outer bust/pocket overhangs proportionally with the body!
                     float outerScale = scaleX >= 1f
                         ? Mathf.Clamp(1f / MathF.Pow(scaleX, 0.72f), 0.46f, 0.96f)
                         : Mathf.Max(0.38f, scaleX * 0.95f);
@@ -379,8 +360,6 @@ namespace ApparelFitBabel
                         outerScale = Mathf.Lerp(outerScale, 1f, stiffness * 0.65f);
                     }
 
-                    // At large size ratios the full torso must still expand. Outside the
-                    // body, shorten the transition to avoid inflating sleeves and ribbons.
                     transW /= Math.Max(1f, scaleX*.58f);
                     float excess = MathF.Max(0f, distFromCore - plateauRadius);
                     float mappedDist = excess <= 0f
@@ -392,7 +371,6 @@ namespace ApparelFitBabel
                     float radialFade = excess <= 0f
                         ? 1f
                         : 1f / (1f + MathF.Pow(excess / Math.Max(0.10f, plateauRadius * 1.7f), 2.2f));
-
 
                     float xMapped = dc + sign * mappedDist;
                     float xShiftOnly = xImgSrc + shiftX * radialFade;
@@ -411,7 +389,6 @@ namespace ApparelFitBabel
                     Array.Copy(xSmoothTmp, xCol, vxCount);
                 }
 
-                // Enforce strict monotonic increase in xImg as ix increases (guarantees dx > 0 everywhere)
                 EnforceMonotonicAscending(xCol, -.5f, 1.5f, .002f);
 
                 float worldZ = ((1f - yFinal) - 0.5f) * quadH;
@@ -429,8 +406,6 @@ namespace ApparelFitBabel
 
             var tris = BuildTriangles(flipX);
 
-            // For an attached stocking, follow a curved seam instead of
-            // slicing the print on a horizontal line. Limit the shift to the lower panel.
             if (legToBean && local.PelvisEnd < 1 && local.HemArc != 0)
             {
                 src.Sample(maxSrcTorsoFrac, out float mid, out float span);
@@ -480,10 +455,6 @@ namespace ApparelFitBabel
             return tris;
         }
 
-        // Preserve the native illustration, including the skirt or plate below
-        // the torso. In particular, the hip of a legged wearer is not the
-        // bottom of a legless source. Register at the upper torso, then perform
-        // a single world-space translation, rotation and uniform scale.
         private static FitGrid BuildProportional(DirSilhouette src, DirSilhouette dst,
             float width, float height, bool flipped, float degrees, float strength,
             float multiplier, float offX, float offY)
@@ -513,9 +484,6 @@ namespace ApparelFitBabel
             return new FitGrid(vertices, uv, BuildTriangles(flipped));
         }
 
-        // Apply one rigid correction to the fitted garment, not the wearer or its UVs.
-        // The mid-torso pivot keeps the collar registered while the hem swings
-        // into alignment. West has already been mirrored by the base mesh.
         private static void AlignSideSource(DirSilhouette dst, Vector3[] vertices,
             float width, float height, bool flipped, float degrees)
         {

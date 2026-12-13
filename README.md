@@ -1,20 +1,23 @@
 # 服装适配:巴别塔（Apparel Fit: Tower of Babel）
 
-Zero-texture runtime mesh vertex deformation framework for RimWorld 1.6 / 1.7 that enables cross-race apparel fitting across profiled Humanoid Alien Races (HAR) mods.
+Zero-texture runtime mesh vertex deformation & community authoring framework for RimWorld 1.6 / 1.7 that enables cross-race apparel fitting across Humanoid Alien Races (HAR) mods.
 
-零贴图运行时网格顶点形变框架，支持 RimWorld 1.6 / 1.7 下各 HAR 异种族之间的跨种族服装适配。
+零贴图运行时网格顶点形变与社区共建框架，支持 RimWorld 1.6 / 1.7 下各 HAR 异种族之间的跨种族服装适配。
 
-## 适配范围
+## 架构边界：仅使用时 vs 制作与上传时
+- **仅使用时（运行时）**：完全不读取任何贴图像素、不做启动扫描或穿衣自动识别。运行时只查静态规则表（`race_profiles.json`、`fit_rules.json`、`tuning_overrides.json` 及本地已保存规则）并生成缓存变形网格。
+- **玩家制作与上传时（独立工作台）**：仅当玩家主动打开「制作与社区上传」工作台点击提取或调参时，才按需生成新种族-体型的纯数值轮廓、绑定第三方服装包（`1 packageId → 1 源种族`）及静态版型/切分元数据，并支持一键上传至社区仓库自动合并。
 
-原版人类（`Human`）穿第三方模组服装时，沿用原版和 HAR 的穿戴判定、贴图及网格。CrossFit 不会主动放开或禁止这种穿法。异种族穿本体、官方 DLC 或其他模组的服装仍按原设置适配。依据穿戴者的种族和服装 Def 的来源判定，异种族沿用原版体型名不受影响。
+## 优先匹配服装 → 逐步回退规则
+- **源种族归属**：`apparelOwner[单件服装]` → `pkgToRace[服装模组包]`（`1 包 → 1 族`）→ 原版/官方 DLC `"Human"`（原版人类穿第三方模组服装始终保持原生直通不接管）。
+- **参数匹配与回退层级**（同一层级内玩家本地优先于内置库）：
+  1. `apparel[服装].byTargetRace[目标种族].bodyTypes[具体体型]`（单件服装 × 目标种族 × 具体体型）
+  2. `apparel[服装].byTargetRace[目标种族].default`（单件服装 × 目标种族默认）
+  3. `apparel[服装].default`（单件服装跨种族全局默认）
+  4. `races[目标种族].bodyTypes[具体体型]`（目标种族 × 具体体型通用回退）
+  5. `races[目标种族].default`（目标种族全局默认回退）
+  6. 纯三向数值轮廓选版（`FitRules.Select`）与分区保形求解（`FitSolver.Build`）
 
-## 主要特性 / Features
-- **零贴图体积**：仅内置体型轮廓、版型类别和局部数值参数，不包含任何上游种族贴图。
-- **种族颗粒度开关**：在 Mod 设置中可按单个种族实时开启或关闭适配，关闭后完整退回原版 / HAR 穿戴限制、贴图与网格逻辑。
-- **跨种族自动选版**。在同件服装完整的成人版型中比较三向轮廓。原生同体型保留原图，特殊参数只作用在指定目标。
-- **分区顶点变形**。腰线、胸背、领口和裙摆分别适配，局部保形计算只在生成缓存网格时运行。
-- **Agent 离线精调**。普通模式只需启用适配。旧调参和导出工作台保留在开发者模式，旧存档的用户设置继续生效。
-
-## 社区参数同步 / Community Tuning Workflow
-- 中转服务源码与部署说明位于 `Tools/CommunityUploadWorker/`。
-- 仓库已内置 `.github/workflows/merge-tuning.yml`：审核带 `community-tuning` 标签的 Issue 无误后打上 `approved` 标签，即可自动合并进 `Common/CrossFitProfiles/tuning_overrides.json`。
+## 社区上传与自动合并 / Community Workflow
+- 中转服务源码位于 `Tools/CommunityUploadWorker/`（支持 Schema v3 单叶节点与 Schema v4 新种族/服装包数值砖块 + 全 5 级回退规则校验）。
+- 仓库内置 `.github/workflows/merge-tuning.yml`：审核带 `community-tuning` 标签的 Issue 无误后打上 `approved` 标签，即可自动合并进 `Common/CrossFitProfiles/`。

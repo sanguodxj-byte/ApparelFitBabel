@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Verse;
 
 namespace ApparelFitBabel;
@@ -63,6 +64,11 @@ public sealed record Garment
     public string Kind { get; init; } = "shirt";
     // Only validated transparent gaps may exclude detached leg pieces.
     public Dictionary<string,float[]> Cuts { get; init; }
+    // Optional authored garment-level leg-to-bean bifurcation crop (applied only on legless bean targets).
+    public float PelvisEnd { get; init; } = 1f;
+    public float HemArc { get; init; }
+    [JsonIgnore] public bool IsAuthored { get; init; }
+
     public float Cut(string bt, Rot4 rot)
     {
         if (Cuts == null || !Cuts.TryGetValue(bt, out var c) || c?.Length != 3) return 1;
@@ -107,8 +113,39 @@ public sealed class FitRules
 
     public static Garment For(string def) =>
         Current.Garments.GetValueOrDefault(def ?? "") ?? Basic;
-    public static FitTarget Override(string def, string race, string bt) =>
-        Current.Targets.GetValueOrDefault($"{def}/{race}/{bt}");
+
+    /// <summary>
+    /// Apparel-first step-by-step fallback for regional FitTarget rules:
+    /// 1. {apparel}/{race}/{bt}
+    /// 2. {apparel}/{race}
+    /// 3. {apparel} (when cross-race !isNativeRace)
+    /// 4. */{race}/{bt} (when !isNativeRace)
+    /// 5. */{race} (when !isNativeRace)
+    /// </summary>
+    public static FitTarget Override(string def, string race, string bt, bool isNativeRace = false)
+    {
+        var t = Current.Targets;
+        if (!string.IsNullOrEmpty(def))
+        {
+            if (!string.IsNullOrEmpty(race))
+            {
+                if (!string.IsNullOrEmpty(bt) && t.TryGetValue($"{def}/{race}/{bt}", out var exact))
+                    return exact;
+                if (t.TryGetValue($"{def}/{race}", out var byRace))
+                    return byRace;
+            }
+            if (!isNativeRace && t.TryGetValue(def, out var byApp))
+                return byApp;
+        }
+        if (!isNativeRace && !string.IsNullOrEmpty(race))
+        {
+            if (!string.IsNullOrEmpty(bt) && t.TryGetValue($"*/{race}/{bt}", out var raceBt))
+                return raceBt;
+            if (t.TryGetValue($"*/{race}", out var raceDef))
+                return raceDef;
+        }
+        return null;
+    }
 
     // Compare normalized art geometry, not HAR body-type names or world draw scales.
     // Retain a matching artwork unless the alternative has a meaningful advantage.
@@ -117,7 +154,8 @@ public sealed class FitRules
     {
         if (NativeOnly(race, owner.DefName)) return null;
         if (race == owner.DefName || bt == "Child" || bt == "Baby") return bt;
-        preferred ??= Override(def, race, bt)?.PreferredSourceBodyType;
+        bool isNative = string.Equals(race, owner.DefName, StringComparison.OrdinalIgnoreCase);
+        preferred ??= Override(def, race, bt, isNative)?.PreferredSourceBodyType;
         if (preferred != null && owner.AdultBodyTypes.Contains(preferred) &&
             owner.Profiles.ContainsKey(preferred) && available(preferred)) return preferred;
         float best = float.PositiveInfinity;

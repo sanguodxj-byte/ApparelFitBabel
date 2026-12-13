@@ -9,6 +9,9 @@ internal readonly record struct FitPlan(string Apparel, RaceProfile Source, stri
     BodyTypeSilhouette SourceShape, RaceProfile Target, string TargetBody, BodyTypeSilhouette TargetShape,
     TuningOverride Tuning, string TuningKey, Garment Garment, FitTarget Regions);
 
+/// <summary>
+/// Pure runtime fit plan resolver. Never touches GPU textures or performs pixel scanning.
+/// </summary>
 internal static class FitPlanResolver
 {
     private sealed record Variant(Pawn Wearer, string Requested, string Path, string Selected);
@@ -26,8 +29,8 @@ internal static class FitPlanResolver
     internal static bool TrySource(Apparel apparel, Pawn wearer, out RaceProfile source)
     {
         source = null;
-        if (apparel?.def?.apparel == null || !ProfileDatabase.Loaded || !CrossFitMod.Settings.EnableMeshDeformation)
-            return false;
+        if (apparel?.def?.apparel == null || !ProfileDatabase.Loaded || !CrossFitMod.Settings.EnableMeshDeformation
+            || ProfileDatabase.ShouldSkipApparelDeform(apparel.def)) return false;
         if (wearer?.def != null && (FitRules.NativeOnlyForWearer(wearer.def.defName, apparel.def)
             || !CrossFitMod.Settings.IsRaceAdaptationEnabled(wearer.def.defName))) return false;
         var owner = ProfileDatabase.ResolveApparelSourceRace(apparel.def);
@@ -49,13 +52,18 @@ internal static class FitPlanResolver
 
     internal static TuningOverride ResolveDraft(string apparel, string race, string requested)
     {
+        return ResolveDraft(apparel, race, requested, out _);
+    }
+
+    internal static TuningOverride ResolveDraft(string apparel, string race, string requested, out string matchedKey)
+    {
         var def = string.IsNullOrEmpty(apparel) ? null : DefDatabase<ThingDef>.GetNamedSilentFail(apparel);
         string source = ProfileDatabase.ResolveApparelSourceRace(def);
         string body = requested;
         if (!string.IsNullOrEmpty(requested) && !string.IsNullOrEmpty(race) &&
             ProfileDatabase.Races.TryGetValue(race, out var profile) &&
             profile.TryGetBodyType(requested, out var resolved, out _)) body = resolved;
-        return ProfileDatabase.ResolveTuning(apparel, race, body, out _, source, requested);
+        return ProfileDatabase.ResolveTuning(apparel, race, body, out matchedKey, source, requested);
     }
 
     internal static bool TryResolve(Apparel apparel, Pawn pawn, out FitPlan plan)
@@ -71,11 +79,12 @@ internal static class FitPlanResolver
             selected = variant.Selected;
         if (!source.TryGetBodyType(selected, out string sourceBody, out var sourceShape)) return false;
         string name = apparel.def.defName;
+        bool isNative = source == target;
         var tuning = ProfileDatabase.ResolveTuning(name, target.DefName, body, out string key, source.DefName, requested);
-        if (source == target && string.Equals(sourceBody, body, StringComparison.OrdinalIgnoreCase) && tuning == null)
+        if (isNative && string.Equals(sourceBody, body, StringComparison.OrdinalIgnoreCase) && tuning == null)
             return false;
         plan = new(name, source, sourceBody, sourceShape, target, body, shape, tuning, key,
-            FitRules.For(name), FitRules.Override(name, target.DefName, body));
+            FitRules.For(name), FitRules.Override(name, target.DefName, body, isNative));
         return true;
     }
 }
