@@ -9,10 +9,10 @@ using Verse.Sound;
 namespace ApparelFitBabel
 {
     /// <summary>
-    /// Interactive live parameter tuning &amp; community submission workbench.
-    /// Allows players to fine-tune offset/scale/strength per race, bodyType, or apparel
-    /// with live in-game preview, copy/export standard schema-v3 JSON, and upload directly
-    /// to GitHub via the configured Cloudflare Worker relay.
+    /// Interactive live parameter tuning &amp; Babel community co-building workbench.
+    /// Allows players to fine-tune offset/scale/strength per race, bodyType, or apparel,
+    /// and upload both leaf tunings and newly auto-extracted race/package/garment profiles (Schema v4)
+    /// to GitHub via the Cloudflare Worker relay.
     /// </summary>
     public sealed class Dialog_CrossFitTuning : Window
     {
@@ -34,6 +34,7 @@ namespace ApparelFitBabel
         private UserTuningEntry currentDraft = new();
         private Vector2 savedListScrollPos = Vector2.zero;
 
+        private bool includeAutoBricks = true;
         private string submitNote = string.Empty;
         private Task<SubmitResult> activeSubmitTask;
         private string uploadSnapshot;
@@ -74,7 +75,7 @@ namespace ApparelFitBabel
             LoadDraftForCurrentTarget();
         }
 
-        public override Vector2 InitialSize => new(860f, 620f);
+        public override Vector2 InitialSize => new(860f, 640f);
 
         public override void DoWindowContents(Rect inRect)
         {
@@ -86,14 +87,12 @@ namespace ApparelFitBabel
             GameFont prevFont = Text.Font;
             TextAnchor prevAnchor = Text.Anchor;
 
-            // Title row
             Text.Font = GameFont.Medium;
             Text.Anchor = TextAnchor.MiddleLeft;
-            Widgets.Label(new Rect(inRect.x, y, w - 180f, 32f), T("HACF_Tune_Title", "Apparel Cross-Fit Tuning & Community Upload"));
+            Widgets.Label(new Rect(inRect.x, y, w - 180f, 32f), T("HACF_Tune_Title", "Apparel Fit: Tower of Babel - Tuning & Community Upload"));
             Text.Font = GameFont.Small;
             Text.Anchor = TextAnchor.UpperLeft;
 
-            // Pick Selected Pawn button (top-right)
             Rect pickBtnRect = new(inRect.xMax - 170f, y + 2f, 146f, 28f);
             if (Widgets.ButtonText(pickBtnRect, T("HACF_Tune_PickPawn", "Pick Selected Pawn")))
             {
@@ -110,7 +109,6 @@ namespace ApparelFitBabel
             GUI.color = prevColor;
             y += 10f;
 
-            // Two-column main layout: Left = target selectors + sliders (56%), Right = saved rules + upload (44%)
             const float colGap = 16f;
             float leftW = Mathf.Floor((w - colGap) * 0.57f);
             float rightW = w - leftW - colGap;
@@ -122,7 +120,6 @@ namespace ApparelFitBabel
             DrawLeftEditor(leftRect);
             DrawRightRulesAndSubmit(rightRect);
 
-            // Bottom action bar
             float barY = inRect.yMax - 32f;
             DrawBottomActionBar(new Rect(inRect.x, barY, w, 32f));
 
@@ -144,11 +141,9 @@ namespace ApparelFitBabel
             float w = rect.width;
             Color prevColor = GUI.color;
 
-            // Target selectors: Race / BodyType / Apparel Scope
             const float labelW = 86f;
             const float rowH = 28f;
 
-            // 1. Target Race
             Text.Anchor = TextAnchor.MiddleLeft;
             Widgets.Label(new Rect(rect.x, y, labelW, rowH), T("HACF_Tune_Race", "Target Race"));
             string raceDisplay = ResolveRaceLabel(selectedRaceDef);
@@ -158,7 +153,6 @@ namespace ApparelFitBabel
             }
             y += rowH + 6f;
 
-            // 2. BodyType
             Widgets.Label(new Rect(rect.x, y, labelW, rowH), T("HACF_Tune_BodyType", "Body Type"));
             string btDisplay = string.IsNullOrEmpty(selectedBodyType)
                 ? T("HACF_Tune_AllBodyTypes", "(All Body Types / Race Default)")
@@ -169,7 +163,6 @@ namespace ApparelFitBabel
             }
             y += rowH + 6f;
 
-            // 3. Apparel Scope
             Widgets.Label(new Rect(rect.x, y, labelW, rowH), T("HACF_Tune_Apparel", "Apparel"));
             string appDisplay = string.IsNullOrEmpty(selectedApparelDef)
                 ? T("HACF_Tune_AllApparel", "(All Apparel / Race Level)")
@@ -181,7 +174,6 @@ namespace ApparelFitBabel
             Text.Anchor = TextAnchor.UpperLeft;
             y += rowH + 10f;
 
-            // Direction Tabs (Global / South / East / North)
             const float tabH = 26f;
             float tabW = (w - 9f) * 0.25f;
             DrawDirTab(new Rect(rect.x, y, tabW, tabH), DirTab.Global, T("HACF_Tune_TabGlobal", "Global"));
@@ -190,7 +182,6 @@ namespace ApparelFitBabel
             DrawDirTab(new Rect(rect.x + (tabW + 3f) * 3f, y, tabW, tabH), DirTab.North, T("HACF_Tune_TabNorth", "North"));
             y += tabH + 8f;
 
-            // Slider container box
             Rect boxRect = new(rect.x, y, w, Mathf.Max(220f, rect.yMax - y));
             Widgets.DrawMenuSection(boxRect);
             Rect inner = boxRect.ContractedBy(10f);
@@ -259,16 +250,16 @@ namespace ApparelFitBabel
             float w = rect.width;
             Color prevColor = GUI.color;
 
-            // Header: Custom Tunings List
             List<UserTuningEntry> validRules = CrossFitTuningExporter.FilterNonNeutral(settings.CustomTunings);
+            int autoBricksCount = RuntimeAutoCatalog.CountUploadableAutoBricks();
+
             Text.Anchor = TextAnchor.MiddleLeft;
             Text.Font = GameFont.Small;
             Widgets.Label(new Rect(rect.x, y, w, 24f), T("HACF_Tune_SavedListHeader", "Modified Rules ({0})", validRules.Count));
             y += 26f;
 
-            // Reserve space at bottom for submitter/note/status
-            const float submitMetaH = 154f;
-            float listH = Mathf.Max(120f, rect.yMax - y - submitMetaH - 8f);
+            float submitMetaH = autoBricksCount > 0 ? 182f : 154f;
+            float listH = Mathf.Max(110f, rect.yMax - y - submitMetaH - 8f);
             Rect listOuter = new(rect.x, y, w, listH);
             Widgets.DrawMenuSection(listOuter);
 
@@ -278,7 +269,10 @@ namespace ApparelFitBabel
                 Text.Anchor = TextAnchor.MiddleCenter;
                 Text.Font = GameFont.Tiny;
                 GUI.color = MutedTextColor;
-                Widgets.Label(listInner, T("HACF_Tune_NoRulesYet", "Adjust any slider on the left to record a custom tuning rule."));
+                string hint = autoBricksCount > 0
+                    ? T("HACF_Tune_AutoBricksReadyHint", "{0} auto-extracted race/apparel item(s) ready to upload below, or drag sliders to fine-tune.", autoBricksCount)
+                    : T("HACF_Tune_NoRulesYet", "Adjust any slider on the left to record a custom tuning rule.");
+                Widgets.Label(listInner, hint);
                 GUI.color = prevColor;
                 Text.Font = GameFont.Small;
                 Text.Anchor = TextAnchor.UpperLeft;
@@ -341,11 +335,24 @@ namespace ApparelFitBabel
 
             y = listOuter.yMax + 10f;
 
-            // Community submission metadata panel
             Rect metaBox = new(rect.x, y, w, rect.yMax - y);
             Widgets.DrawMenuSection(metaBox);
             Rect mi = metaBox.ContractedBy(8f);
             float my = mi.y;
+
+            if (autoBricksCount > 0)
+            {
+                Text.Font = GameFont.Tiny;
+                GUI.color = AccentColor;
+                Rect chkRect = new(mi.x, my, mi.width, 22f);
+                Widgets.CheckboxLabeled(
+                    chkRect,
+                    T("HACF_Tune_IncludeAutoBricks", "Include auto-extracted race/apparel profiles ({0})", autoBricksCount),
+                    ref includeAutoBricks);
+                GUI.color = prevColor;
+                Text.Font = GameFont.Small;
+                my += 26f;
+            }
 
             Text.Font = GameFont.Tiny;
             GUI.color = MutedTextColor;
@@ -365,7 +372,6 @@ namespace ApparelFitBabel
             submitNote = Widgets.TextField(new Rect(mi.x, my, mi.width, 24f), submitNote ?? string.Empty);
             my += 28f;
 
-            // Status banner / Issue link
             if (!string.IsNullOrEmpty(statusBannerText))
             {
                 Text.Font = GameFont.Tiny;
@@ -395,7 +401,6 @@ namespace ApparelFitBabel
             float btnW = 122f;
             float uploadW = 190f;
 
-            // Reset current target
             if (Widgets.ButtonText(new Rect(bar.x, bar.y, btnW, bar.height), T("HACF_Tune_ResetCurrent", "Reset Current")))
             {
                 SoundDefOf.Click.PlayOneShotOnCamera();
@@ -403,38 +408,38 @@ namespace ApparelFitBabel
                 SetBanner(T("HACF_Tune_ResetDone", "Restored current target to default."), MutedTextColor);
             }
 
-            // Copy JSON
             float x2 = bar.x + btnW + gap;
             if (Widgets.ButtonText(new Rect(x2, bar.y, btnW, bar.height), T("HACF_Tune_CopyJson", "Copy JSON")))
             {
                 SoundDefOf.Click.PlayOneShotOnCamera();
                 var rules = CrossFitTuningExporter.FilterNonNeutral(settings.CustomTunings);
-                if (rules.Count == 0)
+                bool hasBricks = includeAutoBricks && RuntimeAutoCatalog.CountUploadableAutoBricks() > 0;
+                if (rules.Count == 0 && !hasBricks)
                 {
-                    SetBanner(T("HACF_Tune_NothingToExport", "No modified tuning parameters to export yet."), ErrorColor);
+                    SetBanner(T("HACF_Tune_NothingToExport", "No modified tuning parameters or new profiles to export yet."), ErrorColor);
                 }
                 else
                 {
-                    GUIUtility.systemCopyBuffer = CrossFitTuningExporter.ExportTuningOverridesJson(rules);
-                    SetBanner(T("HACF_Tune_CopiedJson", "Copied {0} tuning rule(s) as JSON to clipboard.", rules.Count), SuccessColor);
+                    GUIUtility.systemCopyBuffer = CrossFitTuningExporter.ExportCombinedBundleJson(rules, includeAutoBricks);
+                    SetBanner(T("HACF_Tune_CopiedJson", "Copied {0} item(s) as JSON to clipboard.", rules.Count + (hasBricks ? RuntimeAutoCatalog.CountUploadableAutoBricks() : 0)), SuccessColor);
                 }
             }
 
-            // Export File
             float x3 = x2 + btnW + gap;
             if (Widgets.ButtonText(new Rect(x3, bar.y, btnW, bar.height), T("HACF_Tune_ExportFile", "Export JSON")))
             {
                 SoundDefOf.Click.PlayOneShotOnCamera();
                 var rules = CrossFitTuningExporter.FilterNonNeutral(settings.CustomTunings);
-                if (rules.Count == 0)
+                bool hasBricks = includeAutoBricks && RuntimeAutoCatalog.CountUploadableAutoBricks() > 0;
+                if (rules.Count == 0 && !hasBricks)
                 {
-                    SetBanner(T("HACF_Tune_NothingToExport", "No modified tuning parameters to export yet."), ErrorColor);
+                    SetBanner(T("HACF_Tune_NothingToExport", "No modified tuning parameters or new profiles to export yet."), ErrorColor);
                 }
                 else
                 {
                     try
                     {
-                        string path = CrossFitTuningExporter.SaveExportToDisk(rules);
+                        string path = CrossFitTuningExporter.SaveExportToDisk(rules, includeAutoBricks);
                         SetBanner(T("HACF_Tune_ExportedFile", "Exported to: {0}", path), SuccessColor);
                     }
                     catch (Exception ex)
@@ -444,7 +449,6 @@ namespace ApparelFitBabel
                 }
             }
 
-            // Upload to Community (Cloudflare Worker -> GitHub)
             bool isUploading = activeSubmitTask != null && !activeSubmitTask.IsCompleted;
             Rect uploadRect = new(bar.xMax - uploadW, bar.y, uploadW, bar.height);
             string uploadLabel = isUploading
@@ -461,16 +465,22 @@ namespace ApparelFitBabel
         private void StartCommunityUpload()
         {
             var rules = CrossFitTuningExporter.FilterUploadableLeafRules(settings.CustomTunings);
-            if (rules.Count == 0)
+            bool hasBricks = includeAutoBricks && RuntimeAutoCatalog.CountUploadableAutoBricks() > 0;
+            if (rules.Count == 0 && !hasBricks)
             {
                 SetBanner(
-                    T("HACF_Tune_UploadLeafOnly", "Community upload only accepts single-bodyType single-apparel rules (select a specific Target Race, Body Type, and Apparel)."),
+                    T("HACF_Tune_UploadLeafOnly", "Select a specific Target Race + Body Type + Apparel to upload tuning, or enable uploading auto-extracted profiles."),
                     ErrorColor);
                 return;
             }
 
-            string payload = CrossFitTuningExporter.BuildSubmissionPayloadJson(rules, settings.LastSubmitterName, submitNote);
-            uploadSnapshot = CrossFitTuningExporter.ExportTuningOverridesJson(rules);
+            string payload = CrossFitTuningExporter.BuildSubmissionPayloadJson(
+                rules,
+                settings.LastSubmitterName,
+                submitNote,
+                includeAutoBricks: hasBricks,
+                out _);
+            uploadSnapshot = CrossFitTuningExporter.ExportCombinedBundleJson(rules, hasBricks);
             lastSubmitResult = null;
             SetBanner(T("HACF_Tune_Uploading", "Uploading parameters to community server..."), AccentColor);
             activeSubmitTask = CrossFitSubmitClient.SubmitAsync(payload);
@@ -517,9 +527,7 @@ namespace ApparelFitBabel
         {
             bool active = activeTab == tab;
             if (active)
-            {
                 Widgets.DrawBoxSolid(r, ActiveTabBg);
-            }
             if (Widgets.ButtonText(r, label, drawBackground: !active))
             {
                 SoundDefOf.Click.PlayOneShotOnCamera();
@@ -568,9 +576,7 @@ namespace ApparelFitBabel
                 roundTo: roundTo);
             y += 38f;
             if (disabled || Mathf.Abs(next - val) < 0.0001f)
-            {
                 return false;
-            }
             val = next;
             return true;
         }
@@ -589,6 +595,12 @@ namespace ApparelFitBabel
             {
                 if (!silent) SetBanner(T("HACF_Tune_NoPawnSelected", "No humanlike colonist is currently selected."), ErrorColor);
                 return false;
+            }
+
+            if (!ProfileDatabase.Races.ContainsKey(pawn.def.defName))
+            {
+                RuntimeAutoCatalog.RunDiscoveryAndAutoExtract(forceRescanTextures: false);
+                ActiveRaceCatalog.InvalidateCache();
             }
 
             if (!ProfileDatabase.Races.ContainsKey(pawn.def.defName))
@@ -659,7 +671,8 @@ namespace ApparelFitBabel
             for (int i = 0; i < races.Count; i++)
             {
                 LoadedRaceEntry r = races[i];
-                opts.Add(new FloatMenuOption($"{r.DisplayName} ({r.DefName})", () =>
+                string suffix = r.IsAutoExtracted ? " [Auto]" : "";
+                opts.Add(new FloatMenuOption($"{r.DisplayName} ({r.DefName}){suffix}", () =>
                 {
                     selectedRaceDef = r.DefName;
                     selectedBodyType = ProfileDatabase.Races.TryGetValue(r.DefName, out var rp) && rp.AdultBodyTypes.Count > 0
@@ -736,7 +749,6 @@ namespace ApparelFitBabel
                 }));
             }
 
-            // Also include any apparel already present in user custom tunings
             for (int i = 0; i < settings.CustomTunings.Count; i++)
             {
                 string appDef = settings.CustomTunings[i]?.ApparelDefName;

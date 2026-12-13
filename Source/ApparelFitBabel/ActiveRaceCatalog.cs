@@ -12,6 +12,7 @@ namespace ApparelFitBabel
         public readonly string SourceModName;
         public readonly bool IsCore;
         public readonly bool HasProfile;
+        public readonly bool IsAutoExtracted;
         public readonly int LoadOrder;
         public readonly int BodyTypeCount;
         public readonly string BodyTypesSummary;
@@ -23,6 +24,7 @@ namespace ApparelFitBabel
             string sourceModName,
             bool isCore,
             bool hasProfile,
+            bool isAutoExtracted,
             int loadOrder,
             int bodyTypeCount,
             string bodyTypesSummary)
@@ -32,6 +34,7 @@ namespace ApparelFitBabel
             SourceModName = sourceModName ?? string.Empty;
             IsCore = isCore;
             HasProfile = hasProfile;
+            IsAutoExtracted = isAutoExtracted;
             LoadOrder = loadOrder;
             BodyTypeCount = bodyTypeCount;
             BodyTypesSummary = bodyTypesSummary ?? string.Empty;
@@ -40,7 +43,7 @@ namespace ApparelFitBabel
     }
 
     /// <summary>
-    /// Discovers currently loaded humanlike race ThingDefs (both profiled and unprofiled),
+    /// Discovers currently loaded humanlike race ThingDefs (curated, auto-extracted, and unprofiled),
     /// sorted with Core first and then by mod load order and display name.
     /// </summary>
     public static class ActiveRaceCatalog
@@ -76,10 +79,6 @@ namespace ApparelFitBabel
             return cachedProfiledEntries ?? (IReadOnlyList<LoadedRaceEntry>)Array.Empty<LoadedRaceEntry>();
         }
 
-        /// <summary>
-        /// Returns all loaded humanlike race defNames belonging to the given mod packageId
-        /// (used to check per-race apparel restrictions even for HAR mods not in race_profiles.json).
-        /// </summary>
         public static IReadOnlyList<string> GetLoadedRacesForMod(ModContentPack mod)
         {
             if (mod == null || string.IsNullOrEmpty(mod.PackageId))
@@ -129,6 +128,7 @@ namespace ApparelFitBabel
 
                 RaceProfile profile = null;
                 bool hasProfile = ProfileDatabase.Loaded && ProfileDatabase.Races.TryGetValue(td.defName, out profile);
+                bool isAuto = hasProfile && profile != null && profile.IsAutoExtracted;
 
                 string displayName = ResolveRaceDisplayName(td, profile);
                 bool isCore = td == ThingDefOf.Human || (td.modContentPack != null && td.modContentPack.IsCoreMod);
@@ -147,6 +147,7 @@ namespace ApparelFitBabel
                     sourceMod,
                     isCore,
                     hasProfile,
+                    isAuto,
                     loadOrder,
                     btCount,
                     bodyTypesSummary);

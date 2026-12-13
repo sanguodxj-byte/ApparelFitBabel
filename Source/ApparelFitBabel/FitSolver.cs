@@ -47,6 +47,8 @@ namespace ApparelFitBabel
                 tuneScaleX = Mathf.Clamp(tuneScaleX, 0.5f, 1.8f);
                 tuneScaleY = Mathf.Clamp(tuneScaleY, 0.5f, 1.8f);
             }
+            if (local == null && garment != null && garment.PelvisEnd < 1f && src.HasLegs && !dst.HasLegs)
+                local = new RegionFit { PelvisEnd = garment.PelvisEnd, HemArc = garment.HemArc };
             local ??= FitRules.Neutral;
             strength = Mathf.Clamp01(strength);
             stiffness = Mathf.Clamp01(stiffness);

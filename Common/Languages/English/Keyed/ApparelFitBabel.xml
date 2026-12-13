@@ -3,15 +3,24 @@
   <HACF_Category>Apparel Fit: Tower of Babel</HACF_Category>
   <HACF_EnableMeshDeformation>Enable Runtime Mesh Vertex Deformation</HACF_EnableMeshDeformation>
   <HACF_EnableMeshDeformation_Desc>Master switch for runtime apparel mesh deformation. When disabled, all pawns render with vanilla apparel meshes.</HACF_EnableMeshDeformation_Desc>
+  <HACF_CloudSyncBtn>Sync Babel Cloud DB</HACF_CloudSyncBtn>
+  <HACF_CloudSyncBtn_Desc>Pull the latest verified community race profiles, garment rules, and tunings from GitHub and hot-reload without restarting (your local tunings always take priority).</HACF_CloudSyncBtn_Desc>
+  <HACF_CloudSyncing>Syncing...</HACF_CloudSyncing>
+  <HACF_CloudSyncSuccess>Synced Babel Cloud DB ({0} races · {1} garments)</HACF_CloudSyncSuccess>
+  <HACF_CloudSyncFailed>Sync failed: {0}</HACF_CloudSyncFailed>
   <HACF_UnlockCrossRaceWearing>Unlock Cross-Race Apparel Restrictions (HAR CanWear)</HACF_UnlockCrossRaceWearing>
   <HACF_UnlockCrossRaceWearing_Desc>Unlock cross-race apparel for eligible pairs. Humans wearing third-party apparel always use the original rules and graphics.</HACF_UnlockCrossRaceWearing_Desc>
   <HACF_UnlockScope_All>All Races Apparel</HACF_UnlockScope_All>
   <HACF_UnlockScope_Adapted>Adapted Races Only</HACF_UnlockScope_Adapted>
   <HACF_UnlockScope_Desc>All Races covers loaded humanlike races. Adapted Races Only requires enabled profiles.\nBoth leave third-party apparel on humans unchanged.</HACF_UnlockScope_Desc>
+  <HACF_AutoExtractNewRaces>Auto-Extract Unprofiled Races &amp; Auto-Pair Addon Apparel Packs</HACF_AutoExtractNewRaces>
+  <HACF_AutoExtractNewRaces_Desc>Automatically extracts 3-direction body silhouettes for unprofiled HAR races at startup and binds third-party apparel packages (1 package -> 1 source race) locally without exporting any textures.</HACF_AutoExtractNewRaces_Desc>
+  <HACF_RescanAutoBtn>Rescan Profiles</HACF_RescanAutoBtn>
+  <HACF_RescanDone>Auto-paired {0} new race(s) · {1} pkg bindings</HACF_RescanDone>
   <HACF_DeformStrength>Deformation Strength</HACF_DeformStrength>
   <HACF_DeformStrength_Desc>Controls how strongly apparel vertices deform from the source silhouette to the target race silhouette.</HACF_DeformStrength_Desc>
   <HACF_ResetDefaults>Reset Defaults</HACF_ResetDefaults>
-  <HACF_RuntimeStats>Loaded Race Profiles: {0}  ·  Mapped Apparel Defs: {1}  ·  Cached Mesh Pairs: {2}</HACF_RuntimeStats>
+  <HACF_RuntimeStats>Race Profiles: {0} ({3} Auto)  ·  Package Bindings: {1}  ·  Cached Meshes: {2}</HACF_RuntimeStats>
 
   <HACF_RaceListHeader>Loaded Races ({0} Total · {1} Adapted · {2} Restricted)</HACF_RaceListHeader>
   <HACF_RaceListHint>All unlocked by default; use right button to re-enable restrictions</HACF_RaceListHint>
@@ -23,6 +32,7 @@
   <HACF_NoMatchingRaces>No races match the current filter.</HACF_NoMatchingRaces>
 
   <HACF_Status_Active>Adapted</HACF_Status_Active>
+  <HACF_Status_Auto>Auto-Fit</HACF_Status_Auto>
   <HACF_Status_Disabled>No Deform</HACF_Status_Disabled>
   <HACF_Status_Unprofiled>No Profile</HACF_Status_Unprofiled>
   <HACF_Status_GlobalOff>Off</HACF_Status_GlobalOff>
@@ -33,7 +43,7 @@
   <HACF_RaceRowTip>{0} ({1})\nSource Mod: {2}\nBody Types: {3}\nClick the row to toggle mesh deformation adaptation; use the right button to re-enable native wearing restrictions for this race.</HACF_RaceRowTip>
 
   <HACF_OpenTuningWorkbench>Tuning &amp; Community Upload</HACF_OpenTuningWorkbench>
-  <HACF_OpenTuningWorkbench_Desc>Open the live parameter tuning workbench to fine-tune offsets/scales per race, body type, or apparel and upload parameters to GitHub.</HACF_OpenTuningWorkbench_Desc>
+  <HACF_OpenTuningWorkbench_Desc>Open the live parameter tuning &amp; Babel community upload workbench to fine-tune offsets/scales or upload auto-extracted race/apparel profiles to GitHub.</HACF_OpenTuningWorkbench_Desc>
   <HACF_Tune_Title>Apparel Fit: Tower of Babel - Tuning &amp; Community Upload</HACF_Tune_Title>
   <HACF_Tune_PickPawn>Pick Selected Pawn</HACF_Tune_PickPawn>
   <HACF_Tune_Race>Target Race</HACF_Tune_Race>
@@ -54,6 +64,8 @@
   <HACF_Tune_EnableDirOverride>Enable Independent Override for This Facing</HACF_Tune_EnableDirOverride>
   <HACF_Tune_SavedListHeader>Modified Rules ({0})</HACF_Tune_SavedListHeader>
   <HACF_Tune_NoRulesYet>Adjust any slider on the left to apply live and record a custom tuning rule.</HACF_Tune_NoRulesYet>
+  <HACF_Tune_AutoBricksReadyHint>{0} auto-extracted race/apparel item(s) ready to upload below, or drag sliders to fine-tune.</HACF_Tune_AutoBricksReadyHint>
+  <HACF_Tune_IncludeAutoBricks>Include auto-extracted race/apparel profiles ({0})</HACF_Tune_IncludeAutoBricks>
   <HACF_Tune_SubmitterLabel>Nickname (Optional)</HACF_Tune_SubmitterLabel>
   <HACF_Tune_NoteLabel>Tuning Note (Optional)</HACF_Tune_NoteLabel>
   <HACF_Tune_OpenIssue>View</HACF_Tune_OpenIssue>
@@ -64,12 +76,12 @@
   <HACF_Tune_ExportFile>Export JSON</HACF_Tune_ExportFile>
   <HACF_Tune_UploadCommunity>Upload to Community</HACF_Tune_UploadCommunity>
   <HACF_Tune_Uploading>Uploading...</HACF_Tune_Uploading>
-  <HACF_Tune_NothingToExport>No modified tuning parameters yet.</HACF_Tune_NothingToExport>
-  <HACF_Tune_UploadLeafOnly>Community upload only accepts single-bodyType single-apparel rules. Please select a specific Target Race, Body Type, and Apparel.</HACF_Tune_UploadLeafOnly>
-  <HACF_Tune_CopiedJson>Copied {0} tuning rule(s) as JSON to clipboard.</HACF_Tune_CopiedJson>
+  <HACF_Tune_NothingToExport>No modified tuning parameters or new profiles to export yet.</HACF_Tune_NothingToExport>
+  <HACF_Tune_UploadLeafOnly>Select a specific Target Race + Body Type + Apparel to upload tuning, or enable uploading auto-extracted profiles.</HACF_Tune_UploadLeafOnly>
+  <HACF_Tune_CopiedJson>Copied {0} item(s) as JSON to clipboard.</HACF_Tune_CopiedJson>
   <HACF_Tune_ExportedFile>Exported JSON to: {0}</HACF_Tune_ExportedFile>
   <HACF_Tune_UploadSuccessIssue>Uploaded successfully! GitHub Issue #{0}</HACF_Tune_UploadSuccessIssue>
-  <HACF_Tune_UploadSuccess>Uploaded successfully! Thank you for contributing.</HACF_Tune_UploadSuccess>
+  <HACF_Tune_UploadSuccess>Uploaded successfully! Thank you for contributing to Babel.</HACF_Tune_UploadSuccess>
   <HACF_Tune_UploadNotConfigured>Upload endpoint not configured yet. JSON has been copied to clipboard.</HACF_Tune_UploadNotConfigured>
   <HACF_Tune_UploadFailed>Upload failed: {0}</HACF_Tune_UploadFailed>
   <HACF_Tune_NoPawnSelected>No humanlike colonist is currently selected.</HACF_Tune_NoPawnSelected>

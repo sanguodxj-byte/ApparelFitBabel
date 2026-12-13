@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Verse;
 
 namespace ApparelFitBabel;
@@ -63,6 +64,12 @@ public sealed record Garment
     public string Kind { get; init; } = "shirt";
     // Only validated transparent gaps may exclude detached leg pieces.
     public Dictionary<string,float[]> Cuts { get; init; }
+    // Optional garment-level leg-to-bean bifurcation crop (applied only when wearing on legless bean targets
+    // and no explicit per-target RegionFit override exists).
+    public float PelvisEnd { get; init; } = 1f;
+    public float HemArc { get; init; }
+    [JsonIgnore] public bool IsAutoExtracted { get; init; }
+
     public float Cut(string bt, Rot4 rot)
     {
         if (Cuts == null || !Cuts.TryGetValue(bt, out var c) || c?.Length != 3) return 1;
@@ -103,6 +110,36 @@ public sealed class FitRules
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         if (rules?.Garments == null || rules.Targets == null) throw new InvalidDataException("Invalid fit_rules.json");
         Current = rules;
+    }
+
+    public static void MergeOverlay(string overlayJsonPath)
+    {
+        if (!File.Exists(overlayJsonPath)) return;
+        try
+        {
+            var overlay = JsonSerializer.Deserialize<FitRules>(File.ReadAllText(overlayJsonPath),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            if (overlay == null) return;
+            if (overlay.SourceSideDegrees != null)
+            {
+                foreach (var kv in overlay.SourceSideDegrees)
+                    Current.SourceSideDegrees[kv.Key] = kv.Value;
+            }
+            if (overlay.Garments != null)
+            {
+                foreach (var kv in overlay.Garments)
+                    Current.Garments[kv.Key] = kv.Value;
+            }
+            if (overlay.Targets != null)
+            {
+                foreach (var kv in overlay.Targets)
+                    Current.Targets[kv.Key] = kv.Value;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Warning($"[ApparelFitBabel] Failed to merge community fit_rules overlay: {ex.Message}");
+        }
     }
 
     public static Garment For(string def) =>
