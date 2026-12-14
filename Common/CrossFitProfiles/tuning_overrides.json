@@ -47,6 +47,16 @@
           }
         }
       }
+    },
+    "TestFox_Race": {
+      "default": {
+        "scaleY": 0.99
+      },
+      "bodyTypes": {
+        "Female": {
+          "offsetY": -0.008
+        }
+      }
     }
   },
   "apparel": {
@@ -1999,6 +2009,24 @@
         "east": {
           "scaleX": 0.84,
           "offsetX": 0.015
+        }
+      }
+    },
+    "TestFox_MaidOutfit": {
+      "default": {
+        "scaleX": 1.02
+      },
+      "byTargetRace": {
+        "Ratkin": {
+          "default": {
+            "offsetY": -0.01
+          },
+          "bodyTypes": {
+            "Thin": {
+              "offsetY": -0.014,
+              "scaleX": 1.04
+            }
+          }
         }
       }
     }
