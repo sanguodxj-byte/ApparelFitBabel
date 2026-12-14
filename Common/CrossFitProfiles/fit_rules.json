@@ -12844,21 +12844,6 @@
     },
     "YR_AP_WhiteSeeCape": {
       "kind": "cape"
-    },
-    "TestFox_BootDress": {
-      "kind": "dress",
-      "cuts": {
-        "Female": [
-          0.7539,
-          0.7539,
-          0.7539
-        ]
-      }
-    },
-    "TestFox_MaidOutfit": {
-      "kind": "shirt",
-      "pelvisEnd": 0.9412,
-      "hemArc": 0.032
     }
   }
 }

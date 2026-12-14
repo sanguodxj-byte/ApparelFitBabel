@@ -236,7 +236,10 @@ jobs:
                       total_merged += 1
 
               if profiles_dirty:
-                  profiles_path.write_text(json.dumps(races_db, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                  races_db["raceCount"] = len(races_db.get("races", {}))
+                  races_db["apparelOwnerCount"] = len(races_db.get("apparelOwner", {}))
+                  races_db["skipDeformCount"] = len(races_db.get("skipDeform", []))
+                  profiles_path.write_text(json.dumps(races_db, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
               if rules_dirty:
                   rules_path.write_text(json.dumps(rules_db, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
